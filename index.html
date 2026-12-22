@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7f7ec">
+<title>写给你</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",serif;
+  --hair:color-mix(in srgb,var(--dim) 27%,transparent);
+  --edge:clamp(28px,10vw,46px);
+  --leading:36px;
+  --width:460px;
+  font-family:var(--ui);color:var(--ink);background:var(--outside);
+  scrollbar-color:var(--dim) var(--paper);scrollbar-width:thin;
+}
+body,h1,h2,p,ul{margin:0;padding:0}
+body{overscroll-behavior-x:none}
+[hidden]{display:none!important}
+::selection{background:var(--accent);color:var(--paper)}
+button,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:transparent;border:0;min-height:44px;min-width:44px;font-size:.9375rem;padding:0}
+button:active{opacity:.67}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+svg{width:21px;height:21px;flex:none;display:block}
+.primary{background:var(--accent);color:var(--paper);border-radius:23px;padding:0 20px;font-weight:600;font-size:1rem;white-space:nowrap}
+.sheet{width:min(100%,var(--width));margin-inline:auto;position:relative;display:flex;flex-direction:column;background:var(--paper);min-height:100vh;min-height:100dvh;padding-top:env(safe-area-inset-top);box-shadow:0 10px 42px #24352722;isolation:isolate}
+.bar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;height:72px}
+.bar>:first-child{justify-self:start}
+.bar>:last-child{justify-self:end}
+.logo{display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.logo svg{width:min(26vw,106px);height:40px}
+#heart{align-self:start;min-height:65px}
+#heart[aria-pressed=true] svg{fill:currentColor}
+.ribbon{display:grid;place-items:center;color:var(--paper);background:var(--accent);width:29px;height:64px}
+.ribbon svg{width:17px;height:17px}
+#reader{touch-action:pan-y pinch-zoom}
+#entry{flex:1;padding:0 var(--edge) 32px;font-family:var(--serif);overflow-wrap:anywhere}
+.date{display:flex;align-items:center;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#entryDate,.dateline{height:92px}
+#entryTitle{font:600 1.8rem/1.42 var(--serif);letter-spacing:.04em;margin-bottom:22px}
+#entryBody,#entrySign{font-size:1.125rem;line-height:var(--leading);white-space:pre-wrap;letter-spacing:.04em}
+#entrySign{text-align:right;margin-top:var(--leading);color:var(--dim);font-size:1rem}
+.pager{display:flex;align-items:center;justify-content:center;flex:none;gap:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));min-height:66px}
+.pager button{width:52px}
+#folio{font:1rem Georgia,serif;gap:14px;width:auto;font-variant-numeric:tabular-nums}
+#folio i{color:var(--dim)}
+dialog{border:0;padding:14px 24px calc(20px + env(safe-area-inset-bottom));border-radius:19px 19px 0 0;margin:auto auto 0;max-height:86vh;max-height:86dvh;width:min(100%,var(--width));max-width:100%;background:var(--paper);color:var(--ink);overscroll-behavior:contain;overflow-wrap:anywhere}
+dialog::backdrop{background:#101a1a69}
+body:has(dialog[open]){overflow:hidden}
+dialog header,.actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+dialog h2{font:600 1.35rem var(--serif);letter-spacing:.06em}
+#dismiss{margin-right:-10px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--hair)}
+.tabs button{color:var(--dim)}
+.tabs [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:600}
+.note{color:var(--dim);line-height:1.7;font-size:.91rem;margin:12px 0}
+li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hair)}
+.pick,li label{min-width:0;display:flex;text-align:left;flex:1;gap:10px;align-items:center;cursor:pointer;padding:15px 0}
+.pick svg{width:16px;color:var(--accent);fill:currentColor}
+.summary{display:grid;flex:1;min-width:0;gap:6px}
+.summary>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 1.08rem var(--serif)}
+small{font: .875rem var(--ui);color:var(--dim)}
+li input{flex:none;width:20px;height:20px;accent-color:var(--accent)}
+.actions{margin-top:18px;position:sticky;bottom:0;background:var(--paper);padding:8px 0}
+#toast{position:fixed;z-index:5;bottom:calc(88px + env(safe-area-inset-bottom));margin:auto;left:0;right:0;background:var(--ink);color:var(--paper);width:fit-content;max-width:88%;padding:11px 19px;border-radius:12px;font-size:.9375rem;pointer-events:none}
+@media(min-width:461px){dialog{margin:auto;border-radius:18px}}
+@media(max-width:355px){:root{--edge:29px}#entryTitle{font-size:1.6rem}#entryBody{font-size:1.0625rem}.bar{padding-inline:12px}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:rise 240ms cubic-bezier(.16,1,.3,1)}@keyframes rise{from{transform:translateY(24px);opacity:.8}}}
+</style>
+<style id="skin"></style>
+</head>
+<body>
+
+<section id="reader" class="sheet" aria-label="阅读日记" hidden>
+  <header class="bar">
+    <button id="catalog" aria-label="日记目录" data-icon="book"></button>
+    <div class="logo" data-logo></div>
+    <button id="heart" aria-label="收藏这一页" aria-pressed="false"><span class="ribbon" data-icon="heart"></span></button>
+  </header>
+  <article id="entry" aria-live="polite">
+    <time class="date" id="entryDate"></time>
+    <h1 id="entryTitle"></h1>
+    <div id="entryBody"></div>
+    <p id="entrySign"></p>
+  </article>
+  <nav class="pager" aria-label="翻页">
+    <button id="prev" aria-label="上一页" data-icon="prev"></button>
+    <button id="folio" aria-label="打开目录"><span id="pageNumber"></span><i>/</i><span id="total"></span></button>
+    <button id="next" aria-label="下一页" data-icon="next"></button>
+  </nav>
+  
+</section>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <header><h2 id="panelTitle"></h2><button id="dismiss" aria-label="关闭" data-icon="close"></button></header>
+  <div id="content"></div>
+</dialog>
+<div role="status" hidden id="toast"></div>
+
+<script type="application/json" id="themes">[{"id":"grid","name":"一日一页","paper":"#f7f7ec","ink":"#30433b","dim":"#52665b","accent":"#285c48","surface":"#efefe3","outside":"#d4d8cc","scheme":"light","css":"/* All stationery details, on both faces of the page, belong to this theme. */\n:root{--cell:18px;--leading:calc(2 * var(--cell));--rule:rgba(64,94,75,.095)}\n.sheet{\n  background-color:var(--paper);\n  background-image:\n    linear-gradient(to right,#71634924,#64573624 3px,#fffef6aa 8px,transparent 15px),\n    linear-gradient(to right,transparent calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 12px),transparent calc(var(--edge) - 12px)),\n    linear-gradient(to right,var(--rule) 1px,transparent 1px),\n    linear-gradient(to bottom,var(--rule) 1px,transparent 1px);\n  background-size:100% 100%,100% 100%,var(--cell) var(--cell),var(--cell) var(--cell);\n  background-position:0 0,0 0,calc(var(--edge) - 12px) 0,0 0;\n}\n.logo svg{transform:rotate(-3deg);color:var(--accent)}\n#catalog{margin-left:-5px}\n#heart{filter:drop-shadow(0 3px 2px #22392732)}\n.ribbon{position:relative;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);background:linear-gradient(to right,#203f31,var(--accent) 10%,#376953 52%,var(--accent) 92%,#203f31)}\n.ribbon::after{content:\"\";position:absolute;inset:0 3px 8px;border-inline:1px dashed #fffde780}\n#entryDate,.dateline{height:92px}\n.date{font:2.38rem/1 Baskerville,\"Times New Roman\",serif;gap:.26em}\n.grid-slash{font-size:.86em;font-style:italic;color:var(--dim)}\n.grid-info{display:flex;flex-direction:column;gap:6px;font: .875rem/1 var(--serif);margin-left:4px;color:var(--dim);letter-spacing:.06em}\n.grid-info [data-field=year]{font:1rem/1 Baskerville,\"Times New Roman\",serif;letter-spacing:.1em}\n#entryTitle{padding-bottom:13px;border-bottom:1px solid #3059457d}\n#entrySign{letter-spacing:.1em}\n#entryBody{line-height:var(--leading)}\n#writer .bar{border-bottom:1px solid #365c4821}\n#writer .tools,#actions{background:var(--paper);color:var(--accent)}\n#writer.short .date{font-size:1.375rem}\n#writer.short .grid-info{flex-direction:row;align-items:center}\n#writer.short .grid-info [data-field=year]{font-size:.9rem}\n@media(max-width:355px){:root{--cell:17px}.date{font-size:2.1rem}}\n","logo":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" class=\"brand\" aria-label=\"Dear You\" role=\"img\" viewBox=\"-2 0 116 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linejoin=\"round\" stroke-linecap=\"round\"\u003e\u003cpath d=\"M8 26 Q22 -6 15 9 Q9 26 4 26 C-5 25 11 4 23 6 C42 9 19 34 5 27 M24 22 C31 23 35 14 29 17 C21 22 23 31 35 21 Q43 13 42 20 C42 14 31 22 34 26 Q36 28 43 19 Q38 33 50 17 Q46 29 49 25 Q54 13 57 18 M65 9 C58 32 70 19 78 6 C73 21 68 40 60 35 C54 30 76 23 80 18 M85 18 C80 13 73 32 83 24 Q90 15 84 17 Q84 23 93 17 C84 34 96 23 99 17 Q93 32 107 20 M68 32 Q89 26 110 30\"/\u003e\u003c/svg\u003e\n","date":"\u003cspan class=\"grid-month\" data-field=\"month\"\u003e\u003c/span\u003e\u003cspan class=\"grid-slash\"\u003e/\u003c/span\u003e\u003cspan class=\"grid-day\" data-field=\"day\"\u003e\u003c/span\u003e\n\u003cspan class=\"grid-info\"\u003e\u003cspan data-field=\"year\"\u003e\u003c/span\u003e\u003cspan data-field=\"weekday\"\u003e\u003c/span\u003e\u003c/span\u003e\n"}]</script>
+<script type="application/json" id="volume">[{"id":"m1","date":"2026-12-22","title":"月亮替我见你","body":"我把窗帘拉开了一点，\n好让月光落在枕头上。\n\n你那边的夜，也亮着吗？\n要是你刚好抬头，\n就算我们见过面了。","sign":"晚安，明天见","sample":true},{"id":"m2","date":"2026-12-14","title":"慢一点回家","body":"今天送你回家的路上，\n我偷偷许了一个愿。\n\n希望下一盏灯是红的，\n再下一盏也是。","sign":"想牵久一点的我","sample":true},{"id":"m3","date":"2026-12-03","title":"留给你的冬天","body":"橘子剥开，第一瓣很甜。\n我下意识地伸出手，\n才想起来，你今天不在。\n\n原来想念有时比我快一步。","sign":"等你回来","sample":true}]</script>
+<script>(() => {
+  // src/core/diary.js
+  function caption(entry) {
+    return entry.title || entry.body.split("\n")[0] || "未命名日记";
+  }
+
+  // src/core/storage.js
+  var heartKeys = { hearts: "dearyou-hearts" };
+  function guarded(getStorage, keys) {
+    const seen = /* @__PURE__ */ new Map();
+    const blocked = /* @__PURE__ */ new Set();
+    function read(key, decode, fallback) {
+      try {
+        const raw = getStorage().getItem(keys[key]);
+        seen.set(key, raw);
+        return raw === null ? fallback : decode(JSON.parse(raw));
+      } catch {
+        blocked.add(key);
+        return fallback;
+      }
+    }
+    function write(key, value) {
+      if (blocked.has(key)) return false;
+      try {
+        const db = getStorage();
+        if (seen.has(key) && db.getItem(keys[key]) !== seen.get(key)) {
+          blocked.add(key);
+          return false;
+        }
+        const raw = value === null ? null : JSON.stringify(value);
+        if (raw === null) db.removeItem(keys[key]);
+        else db.setItem(keys[key], raw);
+        seen.set(key, raw);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return { read, write, blocked };
+  }
+  function favorites({ read, write }) {
+    return {
+      loadHearts: () => read("hearts", (v) => new Set(v), /* @__PURE__ */ new Set()),
+      hearts: (ids) => write("hearts", [...ids])
+    };
+  }
+  function readerStorage(getStorage) {
+    return favorites(guarded(getStorage, heartKeys));
+  }
+
+  // src/core/themes.js
+  function registry(themes, preferred) {
+    const byId = new Map(themes.map((theme) => [theme.id, theme]));
+    if (!themes.length || themes.length !== byId.size) throw new Error("主题缺失或编号重复");
+    let active = byId.get(preferred) || themes[0];
+    return {
+      all: themes,
+      get defaultId() {
+        return active.id;
+      },
+      get canSwitch() {
+        return themes.length > 1;
+      },
+      resolve(id) {
+        return byId.get(id) || active;
+      },
+      setDefault(id) {
+        if (!byId.has(id)) throw new Error("找不到这个主题");
+        active = byId.get(id);
+      }
+    };
+  }
+
+  // src/ui/shared.js
+  var $ = (id) => document.getElementById(id);
+  var readData = (id) => JSON.parse($(id).textContent);
+  var icons = {
+    book: "M12 5Q6 2 1.5 4V20Q7 18 12 21Q17 18 22.5 20V4Q17 2 12 5V21M5 8Q7 7.5 9 9M15 9Q17 7.5 19 8",
+    heart: "M12 20C-7 8 6 -2 12 6C18 -2 31 8 12 20Z",
+    prev: "M15 5L8 12L15 19",
+    next: "M9 5L16 12L9 19",
+    down: "M5 9L12 16L19 9",
+    close: "M5 5L19 19M5 19L19 5",
+    plus: "M12 4V20M4 12H20",
+    export: "M8 9H4V21H20V9H16M12 15V2M8 6L12 2L16 6",
+    title: "M2 7V4H16V7M9 4V20M6 20H12M14 11H22M18 11V20M16 20H20",
+    sign: "M4 15L16 3Q18 1 20 3Q22 5 20 7L8 19L3 20ZM14 5L18 9M12 21H22",
+    more: "M4 12h.01 M12 12h.01 M20 12h.01"
+  };
+  function decorate(el, name) {
+    el.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="' + (name === "more" ? 3.6 : 1.6) + '"><path d="' + icons[name] + '"/></svg>');
+  }
+  function make(tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+  function button(text, action, cls) {
+    const btn = make("button", text, cls);
+    btn.type = "button";
+    btn.onclick = action;
+    return btn;
+  }
+  function describe(item) {
+    const row = make("span", null, "summary");
+    row.append(make("span", caption(item)), make("small", item.date));
+    return row;
+  }
+  function close() {
+    if ($("panel").open) $("panel").close();
+  }
+  function show(title, ...nodes) {
+    const panel = $("panel");
+    $("panelTitle").textContent = title;
+    $("content").replaceChildren(...nodes);
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
+  }
+  var timer;
+  function notify(message) {
+    const el = $("toast");
+    clearTimeout(timer);
+    el.textContent = message;
+    el.hidden = false;
+    timer = setTimeout(() => {
+      el.hidden = true;
+    }, 2300);
+  }
+  function prepare() {
+    document.querySelectorAll("[data-icon]").forEach((el) => decorate(el, el.dataset.icon));
+    $("dismiss").onclick = close;
+    $("panel").onclick = (e) => {
+      if (e.target === $("panel") && e.clientY < $("panel").getBoundingClientRect().top) close();
+    };
+  }
+  function createSkin(preference) {
+    const themes = registry(readData("themes"), preference);
+    let mounted;
+    function apply(id) {
+      const t = themes.resolve(id);
+      if (t === mounted) return;
+      mounted = t;
+      const root = document.documentElement;
+      root.dataset.theme = t.id;
+      for (const name of ["ink", "paper", "accent", "dim", "surface", "outside"]) root.style.setProperty("--" + name, t[name]);
+      root.style.colorScheme = t.scheme || "light";
+      document.querySelector("meta[name=theme-color]").content = t.paper;
+      document.title = "写给你 · " + t.name;
+      $("skin").textContent = t.css;
+      document.querySelectorAll("[data-logo]").forEach((el) => el.innerHTML = t.logo);
+    }
+    function date(el, value) {
+      const [year, month, day] = value.split("-");
+      const weekday = "星期" + "日一二三四五六"[(/* @__PURE__ */ new Date(value + "T12:00:00")).getDay()];
+      el.innerHTML = mounted.date;
+      el.setAttribute("aria-label", value + " " + weekday);
+      if (el.tagName === "TIME") el.dateTime = value;
+      el.querySelectorAll("[data-field]").forEach((span) => {
+        span.textContent = { year, month, day, weekday }[span.dataset.field] || "";
+      });
+    }
+    return { themes, apply, date };
+  }
+
+  // src/ui/reader.js
+  function reader({ pages: pages2, storage: storage2, skin, edit }) {
+    const view = $("reader");
+    const hearts = storage2.loadHearts();
+    const current = () => pages2()[pos];
+    let pos = 0;
+    function mark() {
+      const saved = hearts.has(current().id);
+      $("heart").setAttribute("aria-pressed", String(saved));
+      $("heart").setAttribute("aria-label", saved ? "取消收藏" : "收藏这一页");
+    }
+    function render(index = pos) {
+      const list = pages2();
+      if (!list.length) return;
+      pos = (index + list.length) % list.length;
+      const item = current();
+      skin.apply(item.theme);
+      skin.date($("entryDate"), item.date);
+      for (const [name, value] of [["entryTitle", item.title], ["entryBody", item.body], ["entrySign", item.sign]]) {
+        $(name).textContent = value;
+        $(name).hidden = !value;
+      }
+      mark();
+      $("pageNumber").textContent = String(pos + 1).padStart(2, "0");
+      $("total").textContent = String(list.length).padStart(2, "0");
+      $("prev").hidden = $("next").hidden = list.length < 2;
+      $("folio").setAttribute("aria-label", "第 " + (pos + 1) + " 页，共 " + list.length + " 页，打开目录");
+    }
+    function open(index = pos) {
+      close();
+      view.hidden = false;
+      render(index);
+      window.scrollTo(0, 0);
+    }
+    function turn(delta) {
+      if (view.hidden || $("panel").open || pages2().length < 2) return;
+      open(pos + delta);
+      if (window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches) {
+        $("entry").animate?.(
+          [{ opacity: 0.7, transform: "translateX(" + delta * 13 + "px)" }, { opacity: 1, transform: "none" }],
+          { duration: 210, easing: "cubic-bezier(.16,1,.3,1)" }
+        );
+      }
+    }
+    function catalog(favorites2 = false) {
+      const list = pages2(), rows = make("ul"), tabs = make("nav", null, "tabs");
+      for (const [label, value] of [["全部", false], ["收藏", true]]) {
+        const tab = button(label, () => catalog(value));
+        tab.setAttribute("aria-pressed", String(favorites2 === value));
+        tabs.append(tab);
+      }
+      list.forEach((item, i) => {
+        if (favorites2 && !hearts.has(item.id)) return;
+        const row = make("li"), pick = button(null, () => open(i), "pick");
+        pick.append(describe(item));
+        if (hearts.has(item.id)) decorate(pick, "heart");
+        row.append(pick);
+        if (edit) {
+          const change = button(null, () => edit(item));
+          change.setAttribute("aria-label", item.sample ? "用这篇作模板" : "编辑这一页");
+          decorate(change, "sign");
+          row.append(change);
+        }
+        rows.append(row);
+      });
+      const info = make("p", !rows.children.length ? "点页角书签上的爱心，即可收藏这一页。" : list[0]?.sample ? "以下为示例。保存第一篇日记后，示例会收起。" : "", "note");
+      info.hidden = !info.textContent;
+      show("日记簿", tabs, info, rows);
+    }
+    $("catalog").onclick = $("folio").onclick = () => catalog();
+    $("prev").onclick = () => turn(-1);
+    $("next").onclick = () => turn(1);
+    $("heart").onclick = () => {
+      const id = current().id;
+      if (hearts.has(id)) hearts.delete(id);
+      else hearts.add(id);
+      mark();
+      notify(storage2.hearts(hearts) ? hearts.has(id) ? "已收藏在本机" : "已取消收藏" : "本次收藏更改仅在当前窗口生效");
+    };
+    let start;
+    view.addEventListener("touchstart", (e) => {
+      start = e.touches.length === 1 && !e.target.closest("button") ? e.touches[0] : null;
+    }, { passive: true });
+    view.addEventListener("touchcancel", () => start = null);
+    view.addEventListener("touchend", (e) => {
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.8) turn(dx > 0 ? -1 : 1);
+    }, { passive: true });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") turn(-1);
+      if (e.key === "ArrowRight") turn(1);
+    });
+    return { open, catalog, current, render };
+  }
+
+  // src/read.js
+  prepare();
+  var pages = readData("volume");
+  var storage = readerStorage(() => window.localStorage);
+  reader({ pages: () => pages, storage, skin: createSkin() }).open();
+})();
+</script>
+</body>
+</html>

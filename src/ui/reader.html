@@ -1,0 +1,24 @@
+<section id="reader" class="sheet" aria-label="阅读日记" hidden>
+  <header class="bar">
+    <button id="catalog" aria-label="日记目录" data-icon="book"></button>
+    <div class="logo" data-logo></div>
+    <button id="heart" aria-label="收藏这一页" aria-pressed="false"><span class="ribbon" data-icon="heart"></span></button>
+  </header>
+  <article id="entry" aria-live="polite">
+    <time class="date" id="entryDate"></time>
+    <h1 id="entryTitle"></h1>
+    <div id="entryBody"></div>
+    <p id="entrySign"></p>
+  </article>
+  <nav class="pager" aria-label="翻页">
+    <button id="prev" aria-label="上一页" data-icon="prev"></button>
+    <button id="folio" aria-label="打开目录"><span id="pageNumber"></span><i>/</i><span id="total"></span></button>
+    <button id="next" aria-label="下一页" data-icon="next"></button>
+  </nav>
+  <!--AUTHOR_TOOLS-->
+</section>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <header><h2 id="panelTitle"></h2><button id="dismiss" aria-label="关闭" data-icon="close"></button></header>
+  <div id="content"></div>
+</dialog>
+<div role="status" hidden id="toast"></div>

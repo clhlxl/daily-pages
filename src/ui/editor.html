@@ -1,0 +1,27 @@
+<form id="writer" class="sheet" aria-label="写日记" autocomplete="off" novalidate hidden>
+  <header class="bar">
+    <button id="shelf" type="button" data-icon="book">日记簿</button>
+    <div class="logo" data-logo></div>
+    <button id="save" class="primary" type="submit">保存</button>
+  </header>
+  <div class="dateline">
+    <label id="changeDay">
+      <span class="date" id="editDate"></span><span data-icon="down"></span>
+      <input id="when" type="date" aria-label="更改日期" min="0001-01-01" max="9999-12-31" required>
+    </label>
+  </div>
+  <div class="writing-area">
+    <input hidden id="heading" maxlength="32" placeholder="写个标题" aria-label="标题" enterkeyhint="next">
+    <div class="lines">
+      <textarea id="bodytext" required maxlength="1200" placeholder="点这里，写下想说的话…" aria-label="日记正文"></textarea>
+    </div>
+    <input hidden id="signature" maxlength="14" placeholder="你的落款" aria-label="落款" enterkeyhint="done">
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <footer class="tools">
+    <button type="button" id="toggleTitle" data-icon="title" aria-controls="heading" aria-pressed="false">标题</button>
+    <button type="button" id="toggleSign" data-icon="sign" aria-controls="signature" aria-pressed="false">落款</button>
+    <output id="hint"></output>
+    <button type="button" id="more" data-icon="more" aria-label="更多操作" aria-haspopup="dialog"></button>
+  </footer>
+</form>

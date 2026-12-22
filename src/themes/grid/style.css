@@ -1,0 +1,31 @@
+/* All stationery details, on both faces of the page, belong to this theme. */
+:root{--cell:18px;--leading:calc(2 * var(--cell));--rule:rgba(64,94,75,.095)}
+.sheet{
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(to right,#71634924,#64573624 3px,#fffef6aa 8px,transparent 15px),
+    linear-gradient(to right,transparent calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 12px),transparent calc(var(--edge) - 12px)),
+    linear-gradient(to right,var(--rule) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--rule) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,var(--cell) var(--cell),var(--cell) var(--cell);
+  background-position:0 0,0 0,calc(var(--edge) - 12px) 0,0 0;
+}
+.logo svg{transform:rotate(-3deg);color:var(--accent)}
+#catalog{margin-left:-5px}
+#heart{filter:drop-shadow(0 3px 2px #22392732)}
+.ribbon{position:relative;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);background:linear-gradient(to right,#203f31,var(--accent) 10%,#376953 52%,var(--accent) 92%,#203f31)}
+.ribbon::after{content:"";position:absolute;inset:0 3px 8px;border-inline:1px dashed #fffde780}
+#entryDate,.dateline{height:92px}
+.date{font:2.38rem/1 Baskerville,"Times New Roman",serif;gap:.26em}
+.grid-slash{font-size:.86em;font-style:italic;color:var(--dim)}
+.grid-info{display:flex;flex-direction:column;gap:6px;font: .875rem/1 var(--serif);margin-left:4px;color:var(--dim);letter-spacing:.06em}
+.grid-info [data-field=year]{font:1rem/1 Baskerville,"Times New Roman",serif;letter-spacing:.1em}
+#entryTitle{padding-bottom:13px;border-bottom:1px solid #3059457d}
+#entrySign{letter-spacing:.1em}
+#entryBody{line-height:var(--leading)}
+#writer .bar{border-bottom:1px solid #365c4821}
+#writer .tools,#actions{background:var(--paper);color:var(--accent)}
+#writer.short .date{font-size:1.375rem}
+#writer.short .grid-info{flex-direction:row;align-items:center}
+#writer.short .grid-info [data-field=year]{font-size:.9rem}
+@media(max-width:355px){:root{--cell:17px}.date{font-size:2.1rem}}

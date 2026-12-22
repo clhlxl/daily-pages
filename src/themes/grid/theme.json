@@ -1,0 +1,11 @@
+{
+  "id": "grid",
+  "name": "一日一页",
+  "paper": "#f7f7ec",
+  "ink": "#30433b",
+  "dim": "#52665b",
+  "accent": "#285c48",
+  "surface": "#efefe3",
+  "outside": "#d4d8cc",
+  "scheme": "light"
+}

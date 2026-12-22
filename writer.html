@@ -115,6 +115,21 @@ body.writing{overflow:hidden}
 #writer.tiny:has(#bodytext:focus) :is(#heading,#signature),#writer.tiny:has(#heading:focus) #signature,#writer.tiny:has(#signature:focus) #heading{display:none}
 @media(max-width:360px){#shelf{font-size:.875rem}#save{padding-inline:14px}.tools{gap:10px;padding-inline:15px}#bodytext{font-size:1.0625rem}#actions .primary{padding-inline:12px}}
 @media(forced-colors:active){#bodytext{outline:1px solid CanvasText}}
+
+#actions{gap:3px;padding-inline:14px}
+#actions .primary{padding-inline:14px}
+@media(max-width:355px){
+  #actions button:not(#options) svg{display:none}
+  #actions .primary{padding-inline:12px;font-size:.94rem}
+}
+.online{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.online .note{margin:3px 0}
+.online .summary{border-left:2px solid var(--accent);padding-left:12px;margin:4px 0}
+.online .pick .summary{border:0;padding:0}
+.online .token{width:100%;border:1px solid var(--hair);border-radius:10px;background:var(--paper);padding:13px;font-size:16px}
+.onlineLink,.trust{display:flex;align-items:center;min-height:44px;gap:8px;color:var(--accent);font-size:.94rem;text-underline-offset:4px}
+.trust input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.excerpt{font:1.05rem/1.85 var(--serif);max-height:32dvh;overflow:auto;white-space:pre-wrap}
 </style>
 <style id="skin"></style>
 </head>
@@ -167,9 +182,11 @@ body.writing{overflow:hidden}
   <p id="localWarning" role="alert" hidden>当前窗口的更改未写入本机，请先导出备份。</p>
 <footer class="tools" id="actions">
   <button id="modify" data-icon="sign">编辑</button>
-  <button id="new" class="primary" data-icon="plus"><span id="newLabel">写一页</span></button>
-  <button id="publish" data-icon="export">导出</button>
+  <button id="new" data-icon="plus"><span id="newLabel">写一页</span></button>
+  <button id="online" class="primary" data-icon="export">公开发布</button>
+  <button id="options" data-icon="more" aria-label="发布与备份"></button>
 </footer>
+<div hidden><button id="publish">导出阅读版</button></div>
 
 </section>
 <dialog id="panel" aria-labelledby="panelTitle">
@@ -179,7 +196,7 @@ body.writing{overflow:hidden}
 <div role="status" hidden id="toast"></div>
 
 <script type="application/json" id="themes">[{"id":"grid","name":"一日一页","paper":"#f7f7ec","ink":"#30433b","dim":"#52665b","accent":"#285c48","surface":"#efefe3","outside":"#d4d8cc","scheme":"light","css":"/* All stationery details, on both faces of the page, belong to this theme. */\n:root{--cell:18px;--leading:calc(2 * var(--cell));--rule:rgba(64,94,75,.095)}\n.sheet{\n  background-color:var(--paper);\n  background-image:\n    linear-gradient(to right,#71634924,#64573624 3px,#fffef6aa 8px,transparent 15px),\n    linear-gradient(to right,transparent calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 12px),transparent calc(var(--edge) - 12px)),\n    linear-gradient(to right,var(--rule) 1px,transparent 1px),\n    linear-gradient(to bottom,var(--rule) 1px,transparent 1px);\n  background-size:100% 100%,100% 100%,var(--cell) var(--cell),var(--cell) var(--cell);\n  background-position:0 0,0 0,calc(var(--edge) - 12px) 0,0 0;\n}\n.logo svg{transform:rotate(-3deg);color:var(--accent)}\n#catalog{margin-left:-5px}\n#heart{filter:drop-shadow(0 3px 2px #22392732)}\n.ribbon{position:relative;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);background:linear-gradient(to right,#203f31,var(--accent) 10%,#376953 52%,var(--accent) 92%,#203f31)}\n.ribbon::after{content:\"\";position:absolute;inset:0 3px 8px;border-inline:1px dashed #fffde780}\n#entryDate,.dateline{height:92px}\n.date{font:2.38rem/1 Baskerville,\"Times New Roman\",serif;gap:.26em}\n.grid-slash{font-size:.86em;font-style:italic;color:var(--dim)}\n.grid-info{display:flex;flex-direction:column;gap:6px;font: .875rem/1 var(--serif);margin-left:4px;color:var(--dim);letter-spacing:.06em}\n.grid-info [data-field=year]{font:1rem/1 Baskerville,\"Times New Roman\",serif;letter-spacing:.1em}\n#entryTitle{padding-bottom:13px;border-bottom:1px solid #3059457d}\n#entrySign{letter-spacing:.1em}\n#entryBody{line-height:var(--leading)}\n#writer .bar{border-bottom:1px solid #365c4821}\n#writer .tools,#actions{background:var(--paper);color:var(--accent)}\n#writer.short .date{font-size:1.375rem}\n#writer.short .grid-info{flex-direction:row;align-items:center}\n#writer.short .grid-info [data-field=year]{font-size:.9rem}\n@media(max-width:355px){:root{--cell:17px}.date{font-size:2.1rem}}\n","logo":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" class=\"brand\" aria-label=\"Dear You\" role=\"img\" viewBox=\"-2 0 116 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linejoin=\"round\" stroke-linecap=\"round\"\u003e\u003cpath d=\"M8 26 Q22 -6 15 9 Q9 26 4 26 C-5 25 11 4 23 6 C42 9 19 34 5 27 M24 22 C31 23 35 14 29 17 C21 22 23 31 35 21 Q43 13 42 20 C42 14 31 22 34 26 Q36 28 43 19 Q38 33 50 17 Q46 29 49 25 Q54 13 57 18 M65 9 C58 32 70 19 78 6 C73 21 68 40 60 35 C54 30 76 23 80 18 M85 18 C80 13 73 32 83 24 Q90 15 84 17 Q84 23 93 17 C84 34 96 23 99 17 Q93 32 107 20 M68 32 Q89 26 110 30\"/\u003e\u003c/svg\u003e\n","date":"\u003cspan class=\"grid-month\" data-field=\"month\"\u003e\u003c/span\u003e\u003cspan class=\"grid-slash\"\u003e/\u003c/span\u003e\u003cspan class=\"grid-day\" data-field=\"day\"\u003e\u003c/span\u003e\n\u003cspan class=\"grid-info\"\u003e\u003cspan data-field=\"year\"\u003e\u003c/span\u003e\u003cspan data-field=\"weekday\"\u003e\u003c/span\u003e\u003c/span\u003e\n"}]</script>
-<script type="application/json" id="shell">"\u003c!doctype html\u003e\n\u003chtml lang=\"zh-CN\"\u003e\n\u003chead\u003e\n\u003cmeta charset=\"utf-8\"\u003e\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"\u003e\n\u003cmeta name=\"robots\" content=\"noindex,nofollow\"\u003e\n\u003cmeta name=\"theme-color\" content=\"#f7f7ec\"\u003e\n\u003ctitle\u003e写给你\u003c/title\u003e\n\u003cstyle\u003e*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n:root{\n  --ui:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Microsoft YaHei\",sans-serif;\n  --serif:\"Songti SC\",STSong,\"Noto Serif CJK SC\",\"Source Han Serif SC\",serif;\n  --hair:color-mix(in srgb,var(--dim) 27%,transparent);\n  --edge:clamp(28px,10vw,46px);\n  --leading:36px;\n  --width:460px;\n  font-family:var(--ui);color:var(--ink);background:var(--outside);\n  scrollbar-color:var(--dim) var(--paper);scrollbar-width:thin;\n}\nbody,h1,h2,p,ul{margin:0;padding:0}\nbody{overscroll-behavior-x:none}\n[hidden]{display:none!important}\n::selection{background:var(--accent);color:var(--paper)}\nbutton,input,textarea{font:inherit;color:inherit;touch-action:manipulation}\nbutton{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:transparent;border:0;min-height:44px;min-width:44px;font-size:.9375rem;padding:0}\nbutton:active{opacity:.67}\nbutton:disabled{opacity:.48;cursor:default}\nbutton:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}\nsvg{width:21px;height:21px;flex:none;display:block}\n.primary{background:var(--accent);color:var(--paper);border-radius:23px;padding:0 20px;font-weight:600;font-size:1rem;white-space:nowrap}\n.sheet{width:min(100%,var(--width));margin-inline:auto;position:relative;display:flex;flex-direction:column;background:var(--paper);min-height:100vh;min-height:100dvh;padding-top:env(safe-area-inset-top);box-shadow:0 10px 42px #24352722;isolation:isolate}\n.bar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;height:72px}\n.bar\u003e:first-child{justify-self:start}\n.bar\u003e:last-child{justify-self:end}\n.logo{display:flex;align-items:center;justify-content:center;color:var(--dim)}\n.logo svg{width:min(26vw,106px);height:40px}\n#heart{align-self:start;min-height:65px}\n#heart[aria-pressed=true] svg{fill:currentColor}\n.ribbon{display:grid;place-items:center;color:var(--paper);background:var(--accent);width:29px;height:64px}\n.ribbon svg{width:17px;height:17px}\n#reader{touch-action:pan-y pinch-zoom}\n#entry{flex:1;padding:0 var(--edge) 32px;font-family:var(--serif);overflow-wrap:anywhere}\n.date{display:flex;align-items:center;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}\n#entryDate,.dateline{height:92px}\n#entryTitle{font:600 1.8rem/1.42 var(--serif);letter-spacing:.04em;margin-bottom:22px}\n#entryBody,#entrySign{font-size:1.125rem;line-height:var(--leading);white-space:pre-wrap;letter-spacing:.04em}\n#entrySign{text-align:right;margin-top:var(--leading);color:var(--dim);font-size:1rem}\n.pager{display:flex;align-items:center;justify-content:center;flex:none;gap:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));min-height:66px}\n.pager button{width:52px}\n#folio{font:1rem Georgia,serif;gap:14px;width:auto;font-variant-numeric:tabular-nums}\n#folio i{color:var(--dim)}\ndialog{border:0;padding:14px 24px calc(20px + env(safe-area-inset-bottom));border-radius:19px 19px 0 0;margin:auto auto 0;max-height:86vh;max-height:86dvh;width:min(100%,var(--width));max-width:100%;background:var(--paper);color:var(--ink);overscroll-behavior:contain;overflow-wrap:anywhere}\ndialog::backdrop{background:#101a1a69}\nbody:has(dialog[open]){overflow:hidden}\ndialog header,.actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}\ndialog h2{font:600 1.35rem var(--serif);letter-spacing:.06em}\n#dismiss{margin-right:-10px}\n.tabs{display:flex;gap:22px;border-bottom:1px solid var(--hair)}\n.tabs button{color:var(--dim)}\n.tabs [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:600}\n.note{color:var(--dim);line-height:1.7;font-size:.91rem;margin:12px 0}\nli{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hair)}\n.pick,li label{min-width:0;display:flex;text-align:left;flex:1;gap:10px;align-items:center;cursor:pointer;padding:15px 0}\n.pick svg{width:16px;color:var(--accent);fill:currentColor}\n.summary{display:grid;flex:1;min-width:0;gap:6px}\n.summary\u003espan{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 1.08rem var(--serif)}\nsmall{font: .875rem var(--ui);color:var(--dim)}\nli input{flex:none;width:20px;height:20px;accent-color:var(--accent)}\n.actions{margin-top:18px;position:sticky;bottom:0;background:var(--paper);padding:8px 0}\n#toast{position:fixed;z-index:5;bottom:calc(88px + env(safe-area-inset-bottom));margin:auto;left:0;right:0;background:var(--ink);color:var(--paper);width:fit-content;max-width:88%;padding:11px 19px;border-radius:12px;font-size:.9375rem;pointer-events:none}\n@media(min-width:461px){dialog{margin:auto;border-radius:18px}}\n@media(max-width:355px){:root{--edge:29px}#entryTitle{font-size:1.6rem}#entryBody{font-size:1.0625rem}.bar{padding-inline:12px}}\n@media(prefers-reduced-motion:no-preference){dialog[open]{animation:rise 240ms cubic-bezier(.16,1,.3,1)}@keyframes rise{from{transform:translateY(24px);opacity:.8}}}\n\u003c/style\u003e\n\u003cstyle id=\"skin\"\u003e\u003c/style\u003e\n\u003c/head\u003e\n\u003cbody\u003e\n\n\u003csection id=\"reader\" class=\"sheet\" aria-label=\"阅读日记\" hidden\u003e\n  \u003cheader class=\"bar\"\u003e\n    \u003cbutton id=\"catalog\" aria-label=\"日记目录\" data-icon=\"book\"\u003e\u003c/button\u003e\n    \u003cdiv class=\"logo\" data-logo\u003e\u003c/div\u003e\n    \u003cbutton id=\"heart\" aria-label=\"收藏这一页\" aria-pressed=\"false\"\u003e\u003cspan class=\"ribbon\" data-icon=\"heart\"\u003e\u003c/span\u003e\u003c/button\u003e\n  \u003c/header\u003e\n  \u003carticle id=\"entry\" aria-live=\"polite\"\u003e\n    \u003ctime class=\"date\" id=\"entryDate\"\u003e\u003c/time\u003e\n    \u003ch1 id=\"entryTitle\"\u003e\u003c/h1\u003e\n    \u003cdiv id=\"entryBody\"\u003e\u003c/div\u003e\n    \u003cp id=\"entrySign\"\u003e\u003c/p\u003e\n  \u003c/article\u003e\n  \u003cnav class=\"pager\" aria-label=\"翻页\"\u003e\n    \u003cbutton id=\"prev\" aria-label=\"上一页\" data-icon=\"prev\"\u003e\u003c/button\u003e\n    \u003cbutton id=\"folio\" aria-label=\"打开目录\"\u003e\u003cspan id=\"pageNumber\"\u003e\u003c/span\u003e\u003ci\u003e/\u003c/i\u003e\u003cspan id=\"total\"\u003e\u003c/span\u003e\u003c/button\u003e\n    \u003cbutton id=\"next\" aria-label=\"下一页\" data-icon=\"next\"\u003e\u003c/button\u003e\n  \u003c/nav\u003e\n  \n\u003c/section\u003e\n\u003cdialog id=\"panel\" aria-labelledby=\"panelTitle\"\u003e\n  \u003cheader\u003e\u003ch2 id=\"panelTitle\"\u003e\u003c/h2\u003e\u003cbutton id=\"dismiss\" aria-label=\"关闭\" data-icon=\"close\"\u003e\u003c/button\u003e\u003c/header\u003e\n  \u003cdiv id=\"content\"\u003e\u003c/div\u003e\n\u003c/dialog\u003e\n\u003cdiv role=\"status\" hidden id=\"toast\"\u003e\u003c/div\u003e\n\n\u003cscript type=\"application/json\" id=\"themes\"\u003e[{\"id\":\"grid\",\"name\":\"一日一页\",\"paper\":\"#f7f7ec\",\"ink\":\"#30433b\",\"dim\":\"#52665b\",\"accent\":\"#285c48\",\"surface\":\"#efefe3\",\"outside\":\"#d4d8cc\",\"scheme\":\"light\",\"css\":\"/* All stationery details, on both faces of the page, belong to this theme. */\\n:root{--cell:18px;--leading:calc(2 * var(--cell));--rule:rgba(64,94,75,.095)}\\n.sheet{\\n  background-color:var(--paper);\\n  background-image:\\n    linear-gradient(to right,#71634924,#64573624 3px,#fffef6aa 8px,transparent 15px),\\n    linear-gradient(to right,transparent calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 12px),transparent calc(var(--edge) - 12px)),\\n    linear-gradient(to right,var(--rule) 1px,transparent 1px),\\n    linear-gradient(to bottom,var(--rule) 1px,transparent 1px);\\n  background-size:100% 100%,100% 100%,var(--cell) var(--cell),var(--cell) var(--cell);\\n  background-position:0 0,0 0,calc(var(--edge) - 12px) 0,0 0;\\n}\\n.logo svg{transform:rotate(-3deg);color:var(--accent)}\\n#catalog{margin-left:-5px}\\n#heart{filter:drop-shadow(0 3px 2px #22392732)}\\n.ribbon{position:relative;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);background:linear-gradient(to right,#203f31,var(--accent) 10%,#376953 52%,var(--accent) 92%,#203f31)}\\n.ribbon::after{content:\\\"\\\";position:absolute;inset:0 3px 8px;border-inline:1px dashed #fffde780}\\n#entryDate,.dateline{height:92px}\\n.date{font:2.38rem/1 Baskerville,\\\"Times New Roman\\\",serif;gap:.26em}\\n.grid-slash{font-size:.86em;font-style:italic;color:var(--dim)}\\n.grid-info{display:flex;flex-direction:column;gap:6px;font: .875rem/1 var(--serif);margin-left:4px;color:var(--dim);letter-spacing:.06em}\\n.grid-info [data-field=year]{font:1rem/1 Baskerville,\\\"Times New Roman\\\",serif;letter-spacing:.1em}\\n#entryTitle{padding-bottom:13px;border-bottom:1px solid #3059457d}\\n#entrySign{letter-spacing:.1em}\\n#entryBody{line-height:var(--leading)}\\n#writer .bar{border-bottom:1px solid #365c4821}\\n#writer .tools,#actions{background:var(--paper);color:var(--accent)}\\n#writer.short .date{font-size:1.375rem}\\n#writer.short .grid-info{flex-direction:row;align-items:center}\\n#writer.short .grid-info [data-field=year]{font-size:.9rem}\\n@media(max-width:355px){:root{--cell:17px}.date{font-size:2.1rem}}\\n\",\"logo\":\"\\u003csvg xmlns=\\\"http://www.w3.org/2000/svg\\\" class=\\\"brand\\\" aria-label=\\\"Dear You\\\" role=\\\"img\\\" viewBox=\\\"-2 0 116 40\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"1.65\\\" stroke-linejoin=\\\"round\\\" stroke-linecap=\\\"round\\\"\\u003e\\u003cpath d=\\\"M8 26 Q22 -6 15 9 Q9 26 4 26 C-5 25 11 4 23 6 C42 9 19 34 5 27 M24 22 C31 23 35 14 29 17 C21 22 23 31 35 21 Q43 13 42 20 C42 14 31 22 34 26 Q36 28 43 19 Q38 33 50 17 Q46 29 49 25 Q54 13 57 18 M65 9 C58 32 70 19 78 6 C73 21 68 40 60 35 C54 30 76 23 80 18 M85 18 C80 13 73 32 83 24 Q90 15 84 17 Q84 23 93 17 C84 34 96 23 99 17 Q93 32 107 20 M68 32 Q89 26 110 30\\\"/\\u003e\\u003c/svg\\u003e\\n\",\"date\":\"\\u003cspan class=\\\"grid-month\\\" data-field=\\\"month\\\"\\u003e\\u003c/span\\u003e\\u003cspan class=\\\"grid-slash\\\"\\u003e/\\u003c/span\\u003e\\u003cspan class=\\\"grid-day\\\" data-field=\\\"day\\\"\\u003e\\u003c/span\\u003e\\n\\u003cspan class=\\\"grid-info\\\"\\u003e\\u003cspan data-field=\\\"year\\\"\\u003e\\u003c/span\\u003e\\u003cspan data-field=\\\"weekday\\\"\\u003e\\u003c/span\\u003e\\u003c/span\\u003e\\n\"}]\u003c/script\u003e\n\u003cscript type=\"application/json\" id=\"volume\"\u003e__DIARY_JSON_PAYLOAD__\u003c/script\u003e\n\u003cscript\u003e(() =\u003e {\n  // src/core/diary.js\n  function caption(entry) {\n    return entry.title || entry.body.split(\"\\n\")[0] || \"未命名日记\";\n  }\n\n  // src/core/storage.js\n  var heartKeys = { hearts: \"dearyou-hearts\" };\n  function guarded(getStorage, keys) {\n    const seen = /* @__PURE__ */ new Map();\n    const blocked = /* @__PURE__ */ new Set();\n    function read(key, decode, fallback) {\n      try {\n        const raw = getStorage().getItem(keys[key]);\n        seen.set(key, raw);\n        return raw === null ? fallback : decode(JSON.parse(raw));\n      } catch {\n        blocked.add(key);\n        return fallback;\n      }\n    }\n    function write(key, value) {\n      if (blocked.has(key)) return false;\n      try {\n        const db = getStorage();\n        if (seen.has(key) \u0026\u0026 db.getItem(keys[key]) !== seen.get(key)) {\n          blocked.add(key);\n          return false;\n        }\n        const raw = value === null ? null : JSON.stringify(value);\n        if (raw === null) db.removeItem(keys[key]);\n        else db.setItem(keys[key], raw);\n        seen.set(key, raw);\n        return true;\n      } catch {\n        return false;\n      }\n    }\n    return { read, write, blocked };\n  }\n  function favorites({ read, write }) {\n    return {\n      loadHearts: () =\u003e read(\"hearts\", (v) =\u003e new Set(v), /* @__PURE__ */ new Set()),\n      hearts: (ids) =\u003e write(\"hearts\", [...ids])\n    };\n  }\n  function readerStorage(getStorage) {\n    return favorites(guarded(getStorage, heartKeys));\n  }\n\n  // src/core/themes.js\n  function registry(themes, preferred) {\n    const byId = new Map(themes.map((theme) =\u003e [theme.id, theme]));\n    if (!themes.length || themes.length !== byId.size) throw new Error(\"主题缺失或编号重复\");\n    let active = byId.get(preferred) || themes[0];\n    return {\n      all: themes,\n      get defaultId() {\n        return active.id;\n      },\n      get canSwitch() {\n        return themes.length \u003e 1;\n      },\n      resolve(id) {\n        return byId.get(id) || active;\n      },\n      setDefault(id) {\n        if (!byId.has(id)) throw new Error(\"找不到这个主题\");\n        active = byId.get(id);\n      }\n    };\n  }\n\n  // src/ui/shared.js\n  var $ = (id) =\u003e document.getElementById(id);\n  var readData = (id) =\u003e JSON.parse($(id).textContent);\n  var icons = {\n    book: \"M12 5Q6 2 1.5 4V20Q7 18 12 21Q17 18 22.5 20V4Q17 2 12 5V21M5 8Q7 7.5 9 9M15 9Q17 7.5 19 8\",\n    heart: \"M12 20C-7 8 6 -2 12 6C18 -2 31 8 12 20Z\",\n    prev: \"M15 5L8 12L15 19\",\n    next: \"M9 5L16 12L9 19\",\n    down: \"M5 9L12 16L19 9\",\n    close: \"M5 5L19 19M5 19L19 5\",\n    plus: \"M12 4V20M4 12H20\",\n    export: \"M8 9H4V21H20V9H16M12 15V2M8 6L12 2L16 6\",\n    title: \"M2 7V4H16V7M9 4V20M6 20H12M14 11H22M18 11V20M16 20H20\",\n    sign: \"M4 15L16 3Q18 1 20 3Q22 5 20 7L8 19L3 20ZM14 5L18 9M12 21H22\",\n    more: \"M4 12h.01 M12 12h.01 M20 12h.01\"\n  };\n  function decorate(el, name) {\n    el.insertAdjacentHTML(\"afterbegin\", '\u003csvg viewBox=\"0 0 24 24\" aria-hidden=\"true\" stroke=\"currentColor\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"' + (name === \"more\" ? 3.6 : 1.6) + '\"\u003e\u003cpath d=\"' + icons[name] + '\"/\u003e\u003c/svg\u003e');\n  }\n  function make(tag, text, cls) {\n    const el = document.createElement(tag);\n    if (text != null) el.textContent = text;\n    if (cls) el.className = cls;\n    return el;\n  }\n  function button(text, action, cls) {\n    const btn = make(\"button\", text, cls);\n    btn.type = \"button\";\n    btn.onclick = action;\n    return btn;\n  }\n  function describe(item) {\n    const row = make(\"span\", null, \"summary\");\n    row.append(make(\"span\", caption(item)), make(\"small\", item.date));\n    return row;\n  }\n  function close() {\n    if ($(\"panel\").open) $(\"panel\").close();\n  }\n  function show(title, ...nodes) {\n    const panel = $(\"panel\");\n    $(\"panelTitle\").textContent = title;\n    $(\"content\").replaceChildren(...nodes);\n    if (!panel.open) panel.showModal();\n    panel.scrollTop = 0;\n  }\n  var timer;\n  function notify(message) {\n    const el = $(\"toast\");\n    clearTimeout(timer);\n    el.textContent = message;\n    el.hidden = false;\n    timer = setTimeout(() =\u003e {\n      el.hidden = true;\n    }, 2300);\n  }\n  function prepare() {\n    document.querySelectorAll(\"[data-icon]\").forEach((el) =\u003e decorate(el, el.dataset.icon));\n    $(\"dismiss\").onclick = close;\n    $(\"panel\").onclick = (e) =\u003e {\n      if (e.target === $(\"panel\") \u0026\u0026 e.clientY \u003c $(\"panel\").getBoundingClientRect().top) close();\n    };\n  }\n  function createSkin(preference) {\n    const themes = registry(readData(\"themes\"), preference);\n    let mounted;\n    function apply(id) {\n      const t = themes.resolve(id);\n      if (t === mounted) return;\n      mounted = t;\n      const root = document.documentElement;\n      root.dataset.theme = t.id;\n      for (const name of [\"ink\", \"paper\", \"accent\", \"dim\", \"surface\", \"outside\"]) root.style.setProperty(\"--\" + name, t[name]);\n      root.style.colorScheme = t.scheme || \"light\";\n      document.querySelector(\"meta[name=theme-color]\").content = t.paper;\n      document.title = \"写给你 · \" + t.name;\n      $(\"skin\").textContent = t.css;\n      document.querySelectorAll(\"[data-logo]\").forEach((el) =\u003e el.innerHTML = t.logo);\n    }\n    function date(el, value) {\n      const [year, month, day] = value.split(\"-\");\n      const weekday = \"星期\" + \"日一二三四五六\"[(/* @__PURE__ */ new Date(value + \"T12:00:00\")).getDay()];\n      el.innerHTML = mounted.date;\n      el.setAttribute(\"aria-label\", value + \" \" + weekday);\n      if (el.tagName === \"TIME\") el.dateTime = value;\n      el.querySelectorAll(\"[data-field]\").forEach((span) =\u003e {\n        span.textContent = { year, month, day, weekday }[span.dataset.field] || \"\";\n      });\n    }\n    return { themes, apply, date };\n  }\n\n  // src/ui/reader.js\n  function reader({ pages: pages2, storage: storage2, skin, edit }) {\n    const view = $(\"reader\");\n    const hearts = storage2.loadHearts();\n    const current = () =\u003e pages2()[pos];\n    let pos = 0;\n    function mark() {\n      const saved = hearts.has(current().id);\n      $(\"heart\").setAttribute(\"aria-pressed\", String(saved));\n      $(\"heart\").setAttribute(\"aria-label\", saved ? \"取消收藏\" : \"收藏这一页\");\n    }\n    function render(index = pos) {\n      const list = pages2();\n      if (!list.length) return;\n      pos = (index + list.length) % list.length;\n      const item = current();\n      skin.apply(item.theme);\n      skin.date($(\"entryDate\"), item.date);\n      for (const [name, value] of [[\"entryTitle\", item.title], [\"entryBody\", item.body], [\"entrySign\", item.sign]]) {\n        $(name).textContent = value;\n        $(name).hidden = !value;\n      }\n      mark();\n      $(\"pageNumber\").textContent = String(pos + 1).padStart(2, \"0\");\n      $(\"total\").textContent = String(list.length).padStart(2, \"0\");\n      $(\"prev\").hidden = $(\"next\").hidden = list.length \u003c 2;\n      $(\"folio\").setAttribute(\"aria-label\", \"第 \" + (pos + 1) + \" 页，共 \" + list.length + \" 页，打开目录\");\n    }\n    function open(index = pos) {\n      close();\n      view.hidden = false;\n      render(index);\n      window.scrollTo(0, 0);\n    }\n    function turn(delta) {\n      if (view.hidden || $(\"panel\").open || pages2().length \u003c 2) return;\n      open(pos + delta);\n      if (window.matchMedia?.(\"(prefers-reduced-motion: no-preference)\").matches) {\n        $(\"entry\").animate?.(\n          [{ opacity: 0.7, transform: \"translateX(\" + delta * 13 + \"px)\" }, { opacity: 1, transform: \"none\" }],\n          { duration: 210, easing: \"cubic-bezier(.16,1,.3,1)\" }\n        );\n      }\n    }\n    function catalog(favorites2 = false) {\n      const list = pages2(), rows = make(\"ul\"), tabs = make(\"nav\", null, \"tabs\");\n      for (const [label, value] of [[\"全部\", false], [\"收藏\", true]]) {\n        const tab = button(label, () =\u003e catalog(value));\n        tab.setAttribute(\"aria-pressed\", String(favorites2 === value));\n        tabs.append(tab);\n      }\n      list.forEach((item, i) =\u003e {\n        if (favorites2 \u0026\u0026 !hearts.has(item.id)) return;\n        const row = make(\"li\"), pick = button(null, () =\u003e open(i), \"pick\");\n        pick.append(describe(item));\n        if (hearts.has(item.id)) decorate(pick, \"heart\");\n        row.append(pick);\n        if (edit) {\n          const change = button(null, () =\u003e edit(item));\n          change.setAttribute(\"aria-label\", item.sample ? \"用这篇作模板\" : \"编辑这一页\");\n          decorate(change, \"sign\");\n          row.append(change);\n        }\n        rows.append(row);\n      });\n      const info = make(\"p\", !rows.children.length ? \"点页角书签上的爱心，即可收藏这一页。\" : list[0]?.sample ? \"以下为示例。保存第一篇日记后，示例会收起。\" : \"\", \"note\");\n      info.hidden = !info.textContent;\n      show(\"日记簿\", tabs, info, rows);\n    }\n    $(\"catalog\").onclick = $(\"folio\").onclick = () =\u003e catalog();\n    $(\"prev\").onclick = () =\u003e turn(-1);\n    $(\"next\").onclick = () =\u003e turn(1);\n    $(\"heart\").onclick = () =\u003e {\n      const id = current().id;\n      if (hearts.has(id)) hearts.delete(id);\n      else hearts.add(id);\n      mark();\n      notify(storage2.hearts(hearts) ? hearts.has(id) ? \"已收藏在本机\" : \"已取消收藏\" : \"本次收藏更改仅在当前窗口生效\");\n    };\n    let start;\n    view.addEventListener(\"touchstart\", (e) =\u003e {\n      start = e.touches.length === 1 \u0026\u0026 !e.target.closest(\"button\") ? e.touches[0] : null;\n    }, { passive: true });\n    view.addEventListener(\"touchcancel\", () =\u003e start = null);\n    view.addEventListener(\"touchend\", (e) =\u003e {\n      if (!start) return;\n      const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;\n      start = null;\n      if (Math.abs(dx) \u003e 52 \u0026\u0026 Math.abs(dx) \u003e Math.abs(dy) * 1.8) turn(dx \u003e 0 ? -1 : 1);\n    }, { passive: true });\n    document.addEventListener(\"keydown\", (e) =\u003e {\n      if (e.key === \"ArrowLeft\") turn(-1);\n      if (e.key === \"ArrowRight\") turn(1);\n    });\n    return { open, catalog, current, render };\n  }\n\n  // src/read.js\n  prepare();\n  var pages = readData(\"volume\");\n  var storage = readerStorage(() =\u003e window.localStorage);\n  reader({ pages: () =\u003e pages, storage, skin: createSkin() }).open();\n})();\n\u003c/script\u003e\n\u003c/body\u003e\n\u003c/html\u003e\n"</script>
+<script type="application/json" id="shell">"\u003c!doctype html\u003e\n\u003chtml lang=\"zh-CN\"\u003e\n\u003chead\u003e\n\u003cmeta charset=\"utf-8\"\u003e\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"\u003e\n\u003cmeta name=\"robots\" content=\"noindex,nofollow\"\u003e\n\u003cmeta name=\"theme-color\" content=\"#f7f7ec\"\u003e\n\u003ctitle\u003e写给你\u003c/title\u003e\n\u003cstyle\u003e*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n:root{\n  --ui:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Microsoft YaHei\",sans-serif;\n  --serif:\"Songti SC\",STSong,\"Noto Serif CJK SC\",\"Source Han Serif SC\",serif;\n  --hair:color-mix(in srgb,var(--dim) 27%,transparent);\n  --edge:clamp(28px,10vw,46px);\n  --leading:36px;\n  --width:460px;\n  font-family:var(--ui);color:var(--ink);background:var(--outside);\n  scrollbar-color:var(--dim) var(--paper);scrollbar-width:thin;\n}\nbody,h1,h2,p,ul{margin:0;padding:0}\nbody{overscroll-behavior-x:none}\n[hidden]{display:none!important}\n::selection{background:var(--accent);color:var(--paper)}\nbutton,input,textarea{font:inherit;color:inherit;touch-action:manipulation}\nbutton{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:transparent;border:0;min-height:44px;min-width:44px;font-size:.9375rem;padding:0}\nbutton:active{opacity:.67}\nbutton:disabled{opacity:.48;cursor:default}\nbutton:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}\nsvg{width:21px;height:21px;flex:none;display:block}\n.primary{background:var(--accent);color:var(--paper);border-radius:23px;padding:0 20px;font-weight:600;font-size:1rem;white-space:nowrap}\n.sheet{width:min(100%,var(--width));margin-inline:auto;position:relative;display:flex;flex-direction:column;background:var(--paper);min-height:100vh;min-height:100dvh;padding-top:env(safe-area-inset-top);box-shadow:0 10px 42px #24352722;isolation:isolate}\n.bar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;height:72px}\n.bar\u003e:first-child{justify-self:start}\n.bar\u003e:last-child{justify-self:end}\n.logo{display:flex;align-items:center;justify-content:center;color:var(--dim)}\n.logo svg{width:min(26vw,106px);height:40px}\n#heart{align-self:start;min-height:65px}\n#heart[aria-pressed=true] svg{fill:currentColor}\n.ribbon{display:grid;place-items:center;color:var(--paper);background:var(--accent);width:29px;height:64px}\n.ribbon svg{width:17px;height:17px}\n#reader{touch-action:pan-y pinch-zoom}\n#entry{flex:1;padding:0 var(--edge) 32px;font-family:var(--serif);overflow-wrap:anywhere}\n.date{display:flex;align-items:center;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}\n#entryDate,.dateline{height:92px}\n#entryTitle{font:600 1.8rem/1.42 var(--serif);letter-spacing:.04em;margin-bottom:22px}\n#entryBody,#entrySign{font-size:1.125rem;line-height:var(--leading);white-space:pre-wrap;letter-spacing:.04em}\n#entrySign{text-align:right;margin-top:var(--leading);color:var(--dim);font-size:1rem}\n.pager{display:flex;align-items:center;justify-content:center;flex:none;gap:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));min-height:66px}\n.pager button{width:52px}\n#folio{font:1rem Georgia,serif;gap:14px;width:auto;font-variant-numeric:tabular-nums}\n#folio i{color:var(--dim)}\ndialog{border:0;padding:14px 24px calc(20px + env(safe-area-inset-bottom));border-radius:19px 19px 0 0;margin:auto auto 0;max-height:86vh;max-height:86dvh;width:min(100%,var(--width));max-width:100%;background:var(--paper);color:var(--ink);overscroll-behavior:contain;overflow-wrap:anywhere}\ndialog::backdrop{background:#101a1a69}\nbody:has(dialog[open]){overflow:hidden}\ndialog header,.actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}\ndialog h2{font:600 1.35rem var(--serif);letter-spacing:.06em}\n#dismiss{margin-right:-10px}\n.tabs{display:flex;gap:22px;border-bottom:1px solid var(--hair)}\n.tabs button{color:var(--dim)}\n.tabs [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:600}\n.note{color:var(--dim);line-height:1.7;font-size:.91rem;margin:12px 0}\nli{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hair)}\n.pick,li label{min-width:0;display:flex;text-align:left;flex:1;gap:10px;align-items:center;cursor:pointer;padding:15px 0}\n.pick svg{width:16px;color:var(--accent);fill:currentColor}\n.summary{display:grid;flex:1;min-width:0;gap:6px}\n.summary\u003espan{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 1.08rem var(--serif)}\nsmall{font: .875rem var(--ui);color:var(--dim)}\nli input{flex:none;width:20px;height:20px;accent-color:var(--accent)}\n.actions{margin-top:18px;position:sticky;bottom:0;background:var(--paper);padding:8px 0}\n#toast{position:fixed;z-index:5;bottom:calc(88px + env(safe-area-inset-bottom));margin:auto;left:0;right:0;background:var(--ink);color:var(--paper);width:fit-content;max-width:88%;padding:11px 19px;border-radius:12px;font-size:.9375rem;pointer-events:none}\n@media(min-width:461px){dialog{margin:auto;border-radius:18px}}\n@media(max-width:355px){:root{--edge:29px}#entryTitle{font-size:1.6rem}#entryBody{font-size:1.0625rem}.bar{padding-inline:12px}}\n@media(prefers-reduced-motion:no-preference){dialog[open]{animation:rise 240ms cubic-bezier(.16,1,.3,1)}@keyframes rise{from{transform:translateY(24px);opacity:.8}}}\n\u003c/style\u003e\n\u003cstyle id=\"skin\"\u003e\u003c/style\u003e\n\u003c/head\u003e\n\u003cbody\u003e\n\n\u003csection id=\"reader\" class=\"sheet\" aria-label=\"阅读日记\" hidden\u003e\n  \u003cheader class=\"bar\"\u003e\n    \u003cbutton id=\"catalog\" aria-label=\"日记目录\" data-icon=\"book\"\u003e\u003c/button\u003e\n    \u003cdiv class=\"logo\" data-logo\u003e\u003c/div\u003e\n    \u003cbutton id=\"heart\" aria-label=\"收藏这一页\" aria-pressed=\"false\"\u003e\u003cspan class=\"ribbon\" data-icon=\"heart\"\u003e\u003c/span\u003e\u003c/button\u003e\n  \u003c/header\u003e\n  \u003carticle id=\"entry\" aria-live=\"polite\"\u003e\n    \u003ctime class=\"date\" id=\"entryDate\"\u003e\u003c/time\u003e\n    \u003ch1 id=\"entryTitle\"\u003e\u003c/h1\u003e\n    \u003cdiv id=\"entryBody\"\u003e\u003c/div\u003e\n    \u003cp id=\"entrySign\"\u003e\u003c/p\u003e\n  \u003c/article\u003e\n  \u003cnav class=\"pager\" aria-label=\"翻页\"\u003e\n    \u003cbutton id=\"prev\" aria-label=\"上一页\" data-icon=\"prev\"\u003e\u003c/button\u003e\n    \u003cbutton id=\"folio\" aria-label=\"打开目录\"\u003e\u003cspan id=\"pageNumber\"\u003e\u003c/span\u003e\u003ci\u003e/\u003c/i\u003e\u003cspan id=\"total\"\u003e\u003c/span\u003e\u003c/button\u003e\n    \u003cbutton id=\"next\" aria-label=\"下一页\" data-icon=\"next\"\u003e\u003c/button\u003e\n  \u003c/nav\u003e\n  \n\u003c/section\u003e\n\u003cdialog id=\"panel\" aria-labelledby=\"panelTitle\"\u003e\n  \u003cheader\u003e\u003ch2 id=\"panelTitle\"\u003e\u003c/h2\u003e\u003cbutton id=\"dismiss\" aria-label=\"关闭\" data-icon=\"close\"\u003e\u003c/button\u003e\u003c/header\u003e\n  \u003cdiv id=\"content\"\u003e\u003c/div\u003e\n\u003c/dialog\u003e\n\u003cdiv role=\"status\" hidden id=\"toast\"\u003e\u003c/div\u003e\n\n\u003cscript type=\"application/json\" id=\"themes\"\u003e[{\"id\":\"grid\",\"name\":\"一日一页\",\"paper\":\"#f7f7ec\",\"ink\":\"#30433b\",\"dim\":\"#52665b\",\"accent\":\"#285c48\",\"surface\":\"#efefe3\",\"outside\":\"#d4d8cc\",\"scheme\":\"light\",\"css\":\"/* All stationery details, on both faces of the page, belong to this theme. */\\n:root{--cell:18px;--leading:calc(2 * var(--cell));--rule:rgba(64,94,75,.095)}\\n.sheet{\\n  background-color:var(--paper);\\n  background-image:\\n    linear-gradient(to right,#71634924,#64573624 3px,#fffef6aa 8px,transparent 15px),\\n    linear-gradient(to right,transparent calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 13px),#b876695e calc(var(--edge) - 12px),transparent calc(var(--edge) - 12px)),\\n    linear-gradient(to right,var(--rule) 1px,transparent 1px),\\n    linear-gradient(to bottom,var(--rule) 1px,transparent 1px);\\n  background-size:100% 100%,100% 100%,var(--cell) var(--cell),var(--cell) var(--cell);\\n  background-position:0 0,0 0,calc(var(--edge) - 12px) 0,0 0;\\n}\\n.logo svg{transform:rotate(-3deg);color:var(--accent)}\\n#catalog{margin-left:-5px}\\n#heart{filter:drop-shadow(0 3px 2px #22392732)}\\n.ribbon{position:relative;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);background:linear-gradient(to right,#203f31,var(--accent) 10%,#376953 52%,var(--accent) 92%,#203f31)}\\n.ribbon::after{content:\\\"\\\";position:absolute;inset:0 3px 8px;border-inline:1px dashed #fffde780}\\n#entryDate,.dateline{height:92px}\\n.date{font:2.38rem/1 Baskerville,\\\"Times New Roman\\\",serif;gap:.26em}\\n.grid-slash{font-size:.86em;font-style:italic;color:var(--dim)}\\n.grid-info{display:flex;flex-direction:column;gap:6px;font: .875rem/1 var(--serif);margin-left:4px;color:var(--dim);letter-spacing:.06em}\\n.grid-info [data-field=year]{font:1rem/1 Baskerville,\\\"Times New Roman\\\",serif;letter-spacing:.1em}\\n#entryTitle{padding-bottom:13px;border-bottom:1px solid #3059457d}\\n#entrySign{letter-spacing:.1em}\\n#entryBody{line-height:var(--leading)}\\n#writer .bar{border-bottom:1px solid #365c4821}\\n#writer .tools,#actions{background:var(--paper);color:var(--accent)}\\n#writer.short .date{font-size:1.375rem}\\n#writer.short .grid-info{flex-direction:row;align-items:center}\\n#writer.short .grid-info [data-field=year]{font-size:.9rem}\\n@media(max-width:355px){:root{--cell:17px}.date{font-size:2.1rem}}\\n\",\"logo\":\"\\u003csvg xmlns=\\\"http://www.w3.org/2000/svg\\\" class=\\\"brand\\\" aria-label=\\\"Dear You\\\" role=\\\"img\\\" viewBox=\\\"-2 0 116 40\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"1.65\\\" stroke-linejoin=\\\"round\\\" stroke-linecap=\\\"round\\\"\\u003e\\u003cpath d=\\\"M8 26 Q22 -6 15 9 Q9 26 4 26 C-5 25 11 4 23 6 C42 9 19 34 5 27 M24 22 C31 23 35 14 29 17 C21 22 23 31 35 21 Q43 13 42 20 C42 14 31 22 34 26 Q36 28 43 19 Q38 33 50 17 Q46 29 49 25 Q54 13 57 18 M65 9 C58 32 70 19 78 6 C73 21 68 40 60 35 C54 30 76 23 80 18 M85 18 C80 13 73 32 83 24 Q90 15 84 17 Q84 23 93 17 C84 34 96 23 99 17 Q93 32 107 20 M68 32 Q89 26 110 30\\\"/\\u003e\\u003c/svg\\u003e\\n\",\"date\":\"\\u003cspan class=\\\"grid-month\\\" data-field=\\\"month\\\"\\u003e\\u003c/span\\u003e\\u003cspan class=\\\"grid-slash\\\"\\u003e/\\u003c/span\\u003e\\u003cspan class=\\\"grid-day\\\" data-field=\\\"day\\\"\\u003e\\u003c/span\\u003e\\n\\u003cspan class=\\\"grid-info\\\"\\u003e\\u003cspan data-field=\\\"year\\\"\\u003e\\u003c/span\\u003e\\u003cspan data-field=\\\"weekday\\\"\\u003e\\u003c/span\\u003e\\u003c/span\\u003e\\n\"}]\u003c/script\u003e\n\u003cscript type=\"application/json\" id=\"volume\"\u003e__DIARY_JSON_PAYLOAD__\u003c/script\u003e\n\u003cscript\u003e(() =\u003e {\n  // src/core/diary.js\n  function caption(entry) {\n    return entry.title || entry.body.split(\"\\n\")[0] || \"未命名日记\";\n  }\n\n  // src/core/storage.js\n  var heartKeys = { hearts: \"dearyou-hearts\" };\n  function guarded(getStorage, keys) {\n    const seen = /* @__PURE__ */ new Map();\n    const blocked = /* @__PURE__ */ new Set();\n    function read(key, decode, fallback) {\n      try {\n        const raw = getStorage().getItem(keys[key]);\n        seen.set(key, raw);\n        return raw === null ? fallback : decode(JSON.parse(raw));\n      } catch {\n        blocked.add(key);\n        return fallback;\n      }\n    }\n    function write(key, value) {\n      if (blocked.has(key)) return false;\n      try {\n        const db = getStorage();\n        if (seen.has(key) \u0026\u0026 db.getItem(keys[key]) !== seen.get(key)) {\n          blocked.add(key);\n          return false;\n        }\n        const raw = value === null ? null : JSON.stringify(value);\n        if (raw === null) db.removeItem(keys[key]);\n        else db.setItem(keys[key], raw);\n        seen.set(key, raw);\n        return true;\n      } catch {\n        return false;\n      }\n    }\n    return { read, write, blocked };\n  }\n  function favorites({ read, write }) {\n    return {\n      loadHearts: () =\u003e read(\"hearts\", (v) =\u003e new Set(v), /* @__PURE__ */ new Set()),\n      hearts: (ids) =\u003e write(\"hearts\", [...ids])\n    };\n  }\n  function readerStorage(getStorage) {\n    return favorites(guarded(getStorage, heartKeys));\n  }\n\n  // src/core/themes.js\n  function registry(themes, preferred) {\n    const byId = new Map(themes.map((theme) =\u003e [theme.id, theme]));\n    if (!themes.length || themes.length !== byId.size) throw new Error(\"主题缺失或编号重复\");\n    let active = byId.get(preferred) || themes[0];\n    return {\n      all: themes,\n      get defaultId() {\n        return active.id;\n      },\n      get canSwitch() {\n        return themes.length \u003e 1;\n      },\n      resolve(id) {\n        return byId.get(id) || active;\n      },\n      setDefault(id) {\n        if (!byId.has(id)) throw new Error(\"找不到这个主题\");\n        active = byId.get(id);\n      }\n    };\n  }\n\n  // src/ui/shared.js\n  var $ = (id) =\u003e document.getElementById(id);\n  var readData = (id) =\u003e JSON.parse($(id).textContent);\n  var icons = {\n    book: \"M12 5Q6 2 1.5 4V20Q7 18 12 21Q17 18 22.5 20V4Q17 2 12 5V21M5 8Q7 7.5 9 9M15 9Q17 7.5 19 8\",\n    heart: \"M12 20C-7 8 6 -2 12 6C18 -2 31 8 12 20Z\",\n    prev: \"M15 5L8 12L15 19\",\n    next: \"M9 5L16 12L9 19\",\n    down: \"M5 9L12 16L19 9\",\n    close: \"M5 5L19 19M5 19L19 5\",\n    plus: \"M12 4V20M4 12H20\",\n    export: \"M8 9H4V21H20V9H16M12 15V2M8 6L12 2L16 6\",\n    title: \"M2 7V4H16V7M9 4V20M6 20H12M14 11H22M18 11V20M16 20H20\",\n    sign: \"M4 15L16 3Q18 1 20 3Q22 5 20 7L8 19L3 20ZM14 5L18 9M12 21H22\",\n    more: \"M4 12h.01 M12 12h.01 M20 12h.01\"\n  };\n  function decorate(el, name) {\n    el.insertAdjacentHTML(\"afterbegin\", '\u003csvg viewBox=\"0 0 24 24\" aria-hidden=\"true\" stroke=\"currentColor\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"' + (name === \"more\" ? 3.6 : 1.6) + '\"\u003e\u003cpath d=\"' + icons[name] + '\"/\u003e\u003c/svg\u003e');\n  }\n  function make(tag, text, cls) {\n    const el = document.createElement(tag);\n    if (text != null) el.textContent = text;\n    if (cls) el.className = cls;\n    return el;\n  }\n  function button(text, action, cls) {\n    const btn = make(\"button\", text, cls);\n    btn.type = \"button\";\n    btn.onclick = action;\n    return btn;\n  }\n  function describe(item) {\n    const row = make(\"span\", null, \"summary\");\n    row.append(make(\"span\", caption(item)), make(\"small\", item.date));\n    return row;\n  }\n  function close() {\n    if ($(\"panel\").open) $(\"panel\").close();\n  }\n  function show(title, ...nodes) {\n    const panel = $(\"panel\");\n    $(\"panelTitle\").textContent = title;\n    $(\"content\").replaceChildren(...nodes);\n    if (!panel.open) panel.showModal();\n    panel.scrollTop = 0;\n  }\n  var timer;\n  function notify(message) {\n    const el = $(\"toast\");\n    clearTimeout(timer);\n    el.textContent = message;\n    el.hidden = false;\n    timer = setTimeout(() =\u003e {\n      el.hidden = true;\n    }, 2300);\n  }\n  function prepare() {\n    document.querySelectorAll(\"[data-icon]\").forEach((el) =\u003e decorate(el, el.dataset.icon));\n    $(\"dismiss\").onclick = close;\n    $(\"panel\").onclick = (e) =\u003e {\n      if (e.target === $(\"panel\") \u0026\u0026 e.clientY \u003c $(\"panel\").getBoundingClientRect().top) close();\n    };\n  }\n  function createSkin(preference) {\n    const themes = registry(readData(\"themes\"), preference);\n    let mounted;\n    function apply(id) {\n      const t = themes.resolve(id);\n      if (t === mounted) return;\n      mounted = t;\n      const root = document.documentElement;\n      root.dataset.theme = t.id;\n      for (const name of [\"ink\", \"paper\", \"accent\", \"dim\", \"surface\", \"outside\"]) root.style.setProperty(\"--\" + name, t[name]);\n      root.style.colorScheme = t.scheme || \"light\";\n      document.querySelector(\"meta[name=theme-color]\").content = t.paper;\n      document.title = \"写给你 · \" + t.name;\n      $(\"skin\").textContent = t.css;\n      document.querySelectorAll(\"[data-logo]\").forEach((el) =\u003e el.innerHTML = t.logo);\n    }\n    function date(el, value) {\n      const [year, month, day] = value.split(\"-\");\n      const weekday = \"星期\" + \"日一二三四五六\"[(/* @__PURE__ */ new Date(value + \"T12:00:00\")).getDay()];\n      el.innerHTML = mounted.date;\n      el.setAttribute(\"aria-label\", value + \" \" + weekday);\n      if (el.tagName === \"TIME\") el.dateTime = value;\n      el.querySelectorAll(\"[data-field]\").forEach((span) =\u003e {\n        span.textContent = { year, month, day, weekday }[span.dataset.field] || \"\";\n      });\n    }\n    return { themes, apply, date };\n  }\n\n  // src/ui/reader.js\n  function reader({ pages: pages2, storage: storage2, skin: skin2, edit }) {\n    const view = $(\"reader\");\n    const hearts = storage2.loadHearts();\n    const current = () =\u003e pages2()[pos];\n    let pos = 0;\n    function mark() {\n      const saved = hearts.has(current().id);\n      $(\"heart\").setAttribute(\"aria-pressed\", String(saved));\n      $(\"heart\").setAttribute(\"aria-label\", saved ? \"取消收藏\" : \"收藏这一页\");\n    }\n    function render(index = pos) {\n      const list = pages2();\n      if (!list.length) return;\n      pos = (index + list.length) % list.length;\n      const item = current();\n      if (edit) $(\"online\").hidden = !!item.sample;\n      if (edit) $(\"new\").classList.toggle(\"primary\", !!item.sample);\n      skin2.apply(item.theme);\n      skin2.date($(\"entryDate\"), item.date);\n      for (const [name, value] of [[\"entryTitle\", item.title], [\"entryBody\", item.body], [\"entrySign\", item.sign]]) {\n        $(name).textContent = value;\n        $(name).hidden = !value;\n      }\n      mark();\n      $(\"pageNumber\").textContent = String(pos + 1).padStart(2, \"0\");\n      $(\"total\").textContent = String(list.length).padStart(2, \"0\");\n      $(\"prev\").hidden = $(\"next\").hidden = list.length \u003c 2;\n      $(\"folio\").setAttribute(\"aria-label\", \"第 \" + (pos + 1) + \" 页，共 \" + list.length + \" 页，打开目录\");\n    }\n    function open(index = pos) {\n      close();\n      view.hidden = false;\n      render(index);\n      window.scrollTo(0, 0);\n    }\n    function turn(delta) {\n      if (view.hidden || $(\"panel\").open || pages2().length \u003c 2) return;\n      open(pos + delta);\n      if (window.matchMedia?.(\"(prefers-reduced-motion: no-preference)\").matches) {\n        $(\"entry\").animate?.(\n          [{ opacity: 0.7, transform: \"translateX(\" + delta * 13 + \"px)\" }, { opacity: 1, transform: \"none\" }],\n          { duration: 210, easing: \"cubic-bezier(.16,1,.3,1)\" }\n        );\n      }\n    }\n    function catalog(favorites2 = false) {\n      const list = pages2(), rows = make(\"ul\"), tabs = make(\"nav\", null, \"tabs\");\n      for (const [label, value] of [[\"全部\", false], [\"收藏\", true]]) {\n        const tab = button(label, () =\u003e catalog(value));\n        tab.setAttribute(\"aria-pressed\", String(favorites2 === value));\n        tabs.append(tab);\n      }\n      list.forEach((item, i) =\u003e {\n        if (favorites2 \u0026\u0026 !hearts.has(item.id)) return;\n        const row = make(\"li\"), pick = button(null, () =\u003e open(i), \"pick\");\n        pick.append(describe(item));\n        if (hearts.has(item.id)) decorate(pick, \"heart\");\n        row.append(pick);\n        if (edit) {\n          const change = button(null, () =\u003e edit(item));\n          change.setAttribute(\"aria-label\", item.sample ? \"用这篇作模板\" : \"编辑这一页\");\n          decorate(change, \"sign\");\n          row.append(change);\n        }\n        rows.append(row);\n      });\n      const info = make(\"p\", !rows.children.length ? \"点页角书签上的爱心，即可收藏这一页。\" : list[0]?.sample ? \"以下为示例。保存第一篇日记后，示例会收起。\" : \"\", \"note\");\n      info.hidden = !info.textContent;\n      show(\"日记簿\", tabs, info, rows);\n    }\n    $(\"catalog\").onclick = $(\"folio\").onclick = () =\u003e catalog();\n    $(\"prev\").onclick = () =\u003e turn(-1);\n    $(\"next\").onclick = () =\u003e turn(1);\n    $(\"heart\").onclick = () =\u003e {\n      const id = current().id;\n      if (hearts.has(id)) hearts.delete(id);\n      else hearts.add(id);\n      mark();\n      notify(storage2.hearts(hearts) ? hearts.has(id) ? \"已收藏在本机\" : \"已取消收藏\" : \"本次收藏更改仅在当前窗口生效\");\n    };\n    let start;\n    view.addEventListener(\"touchstart\", (e) =\u003e {\n      start = e.touches.length === 1 \u0026\u0026 !e.target.closest(\"button\") ? e.touches[0] : null;\n    }, { passive: true });\n    view.addEventListener(\"touchcancel\", () =\u003e start = null);\n    view.addEventListener(\"touchend\", (e) =\u003e {\n      if (!start) return;\n      const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;\n      start = null;\n      if (Math.abs(dx) \u003e 52 \u0026\u0026 Math.abs(dx) \u003e Math.abs(dy) * 1.8) turn(dx \u003e 0 ? -1 : 1);\n    }, { passive: true });\n    document.addEventListener(\"keydown\", (e) =\u003e {\n      if (e.key === \"ArrowLeft\") turn(-1);\n      if (e.key === \"ArrowRight\") turn(1);\n    });\n    return { open, catalog, current, render };\n  }\n\n  // src/read.js\n  prepare();\n  var pages = readData(\"volume\");\n  var storage = readerStorage(() =\u003e window.localStorage);\n  var skin = createSkin();\n  if (pages.length) {\n    reader({ pages: () =\u003e pages, storage, skin }).open();\n  } else {\n    skin.apply();\n    document.getElementById(\"reader\").hidden = false;\n    for (const node of document.querySelectorAll(\"#heart,#catalog,#entryDate,.pager\")) node.hidden = true;\n    document.getElementById(\"entryBody\").textContent = \"这一页，留给下一封信。\";\n  }\n})();\n\u003c/script\u003e\n\u003c/body\u003e\n\u003c/html\u003e\n"</script>
 <script>(() => {
   // src/core/diary.js
   var legacyIds = ["night", "flora", "film", "grid"];
@@ -436,6 +453,8 @@ body.writing{overflow:hidden}
       if (!list.length) return;
       pos = (index + list.length) % list.length;
       const item = current();
+      if (edit) $("online").hidden = !!item.sample;
+      if (edit) $("new").classList.toggle("primary", !!item.sample);
       skin2.apply(item.theme);
       skin2.date($("entryDate"), item.date);
       for (const [name, value] of [["entryTitle", item.title], ["entryBody", item.body], ["entrySign", item.sign]]) {
@@ -539,11 +558,11 @@ body.writing{overflow:hidden}
     }
     append(null, "跟随默认 · " + themes.resolve(null).name);
     themes.all.forEach((t) => append(t.id, t.name));
-    const note = make("p", "预览后，点「用于这页」并保存日记。设为默认会更新所有跟随默认的日记。", "note");
+    const note2 = make("p", "预览后，点「用于这页」并保存日记。设为默认会更新所有跟随默认的日记。", "note");
     bar.append(button("设为默认", () => {
       const id = themes.resolve(choice).id;
       if (!store2.preference(id)) {
-        note.textContent = "无法保存默认主题，请检查浏览器存储。";
+        note2.textContent = "无法保存默认主题，请检查浏览器存储。";
         return;
       }
       themes.setDefault(id);
@@ -552,13 +571,13 @@ body.writing{overflow:hidden}
       update(choice);
       close();
     }, "primary"));
-    show("主题", note, list, bar);
+    show("主题", note2, list, bar);
     preview(choice);
     $("panel").addEventListener("close", () => preview(current().theme), { once: true });
   }
 
   // src/ui/editor.js
-  function editor({ book: book2, skin: skin2, store: store2, savePage, removePage, browse, exit }) {
+  function editor({ book: book2, skin: skin2, store: store2, savePage, removePage, browse, exit, options: openPublishing }) {
     const form = $("writer"), body = $("bodytext"), date = $("when");
     let base, theme, draftOK = true;
     function fit() {
@@ -677,6 +696,7 @@ body.writing{overflow:hidden}
           persist();
         } });
       }));
+      options.append(button("发布与备份", openPublishing));
       options.append(button("放弃本次编辑", () => {
         if (book2.draft && !confirm("确定放弃这次修改？")) return;
         if (book2.draft && !clearDraft()) {
@@ -689,7 +709,7 @@ body.writing{overflow:hidden}
       }));
       if (base.id) {
         const remove = button("删除这一页", () => {
-          if (!confirm("确定从这台设备删除这篇日记？")) return;
+          if (!confirm("只删除本机日记？已公开的版本会保留，可在「发布与备份」中撤回。")) return;
           if (!removePage(base.id)) {
             close();
             problem("删除失败，请刷新后重试。");
@@ -748,7 +768,7 @@ body.writing{overflow:hidden}
       const cleared = result.ok ? clearDraft() : false;
       if (!result.ok) book2.draft = null;
       leave();
-      exit(result.index, result.ok ? cleared ? "已保存到日记簿" : "日记已保存，旧草稿未清除" : "仅保存在当前窗口，请立即导出");
+      exit(result.index, result.ok ? cleared ? "已保存到本机，未自动发布" : "日记已保存，旧草稿未清除" : "仅保存在当前窗口，请立即导出");
     };
     window.visualViewport?.addEventListener("resize", fit);
     window.visualViewport?.addEventListener("scroll", fit);
@@ -772,7 +792,7 @@ body.writing{overflow:hidden}
   // src/ui/export.js
   function publish(pages2, current, skin2) {
     const list = make("ul"), bar = make("div", null, "actions");
-    const note = make("p", (current.sample ? "当前是示例日记。" : "") + "勾选要公开的日记，下载后将 index.html 放进 GitHub Pages 发布目录。更新时请一并选上要保留的旧日记。", "note");
+    const note2 = make("p", (current.sample ? "当前是示例日记。" : "") + "勾选要保存的日记，下载独立阅读文件。导出不会更新网站。", "note");
     const ids = /* @__PURE__ */ new Set([current.id]);
     const all = button("全选", () => {
       const select = ids.size !== pages2.length;
@@ -793,7 +813,7 @@ body.writing{overflow:hidden}
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 6e4);
-      note.textContent = "请先打开下载的文件检查，再替换网站首页。草稿和未勾选的日记没有导出。";
+      note2.textContent = "请先打开下载的文件检查，再替换网站首页。草稿和未勾选的日记没有导出。";
     }, "primary");
     download.id = "download";
     function sync() {
@@ -816,7 +836,333 @@ body.writing{overflow:hidden}
     }
     sync();
     bar.append(all, download);
-    show("导出阅读版", note, list, bar);
+    show("导出阅读版", note2, list, bar);
+  }
+
+  // src/core/github.js
+  var site = "https://clhlxl.github.io/daily-pages/";
+  var tokenLink = "https://github.com/settings/personal-access-tokens/new?name=Daily+Pages&target_name=clhlxl&expires_in=90&contents=write";
+  var api = "https://api.github.com/repos/clhlxl/daily-pages/contents/index.html";
+  function unpack(html) {
+    const match = html.match(/<script type="application\/json" id="volume">([^<]*)<\/script>/g);
+    try {
+      if (match?.length !== 1) throw Error();
+      const list = JSON.parse(match[0].slice(match[0].indexOf(">") + 1, -9));
+      if (!Array.isArray(list) || new Set(list.map((e) => e.id)).size !== list.length) throw Error();
+      return list.map((e) => {
+        if (typeof e.id !== "string" || !e.id || !e.date || typeof e.body !== "string" || errorFor(fields(e))) throw Error();
+        return e;
+      }).filter((e) => e.sample !== true).map(fields);
+    } catch {
+      throw Error("无法识别线上阅读版，已停止更新。请先备份并检查 index.html。");
+    }
+  }
+  function renderVolume(shell, entries) {
+    if (shell.split(SLOT).length !== 2) throw Error("阅读模板不完整，请刷新写作页。");
+    return shell.replace(SLOT, () => jsonForPage(entries.map(fields)));
+  }
+  function merge(entries, item, remove = false) {
+    if (!item?.id || item.sample) throw Error("请先保存自己的日记。");
+    return remove ? entries.filter((e) => e.id !== item.id) : put(entries, item);
+  }
+  var same = (a, b) => JSON.stringify(a && fields(a)) === JSON.stringify(b && fields(b));
+  function encode(text) {
+    const bytes = new TextEncoder().encode(text);
+    if (bytes.length > 1e6) throw Error("阅读版已接近单次读取上限，请先导出备份并分册。");
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(binary);
+  }
+  function github(token, request = globalThis.fetch) {
+    if (!/^github_pat_[a-zA-Z0-9_]+$/.test(token)) throw Error("请输入以 github_pat_ 开头的细粒度令牌。");
+    async function call(payload) {
+      const abort = new AbortController();
+      const timer2 = setTimeout(() => abort.abort(), 25e3);
+      try {
+        const response = await request(api + (payload ? "" : "?ref=main"), {
+          method: payload ? "PUT" : "GET",
+          signal: abort.signal,
+          cache: "no-store",
+          credentials: "omit",
+          redirect: "error",
+          referrerPolicy: "no-referrer",
+          headers: {
+            Authorization: "Bearer " + token,
+            Accept: "application/vnd.github+json",
+            ...payload ? { "Content-Type": "application/json" } : {}
+          },
+          body: payload ? JSON.stringify(payload) : void 0
+        });
+        if (!response.ok) {
+          const status = response.status;
+          const message = {
+            401: "令牌无效或已到期，请重新连接 GitHub。",
+            403: "GitHub 拒绝访问。请检查 daily-pages 的 Contents 读写权限或稍后再试。",
+            404: "无法访问 daily-pages，请检查授权的仓库和首页。",
+            409: "阅读版刚被更新，请重新查看后再试。",
+            422: "GitHub 未接受更改，请刷新后重试。"
+          }[status] || "GitHub 暂时无法处理请求，请稍后再试。";
+          throw Object.assign(Error(message), { status });
+        }
+        return await response.json();
+      } catch (error) {
+        if (error.status) throw error;
+        throw Error(payload ? "未收到 GitHub 确认，请先查看已发布内容再重试。" : "无法读取 GitHub，请检查网络后重试。");
+      } finally {
+        clearTimeout(timer2);
+      }
+    }
+    return {
+      async read() {
+        const file = await call();
+        if (!file.sha || file.encoding !== "base64" || !file.content) throw Error("线上文件过大或不完整，已停止更新。");
+        const html = new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(atob(file.content), (c) => c.charCodeAt(0)));
+        return { sha: file.sha, pages: unpack(html) };
+      },
+      async write(sha, html) {
+        if (!sha) throw Error("缺少线上版本，请刷新后重试。");
+        const result = await call({ branch: "main", sha, message: "更新日记阅读版", content: encode(html) });
+        if (!result.commit?.sha) throw Error("未能确认提交，请检查已发布内容。");
+        return result.commit.sha;
+      }
+    };
+  }
+
+  // src/core/device.js
+  function vault(mode, action) {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("daily-pages-github", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("auth");
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction("auth", mode);
+        const result = action(tx.objectStore("auth"));
+        tx.oncomplete = () => {
+          db.close();
+          resolve(result.result);
+        };
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error);
+        };
+      };
+    });
+  }
+  async function recall() {
+    const data = await vault("readonly", (store2) => store2.get("publisher"));
+    if (!data) return "";
+    const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.iv }, data.key, data.blob);
+    return new TextDecoder().decode(bytes);
+  }
+  async function remember(token) {
+    if (!token) return vault("readwrite", (store2) => store2.delete("publisher"));
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const blob = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(token));
+    return vault("readwrite", (store2) => store2.put({ key, iv, blob }, "publisher"));
+  }
+
+  // src/ui/online.js
+  var note = (text) => make("p", text, "note");
+  function link(label, url) {
+    const el = make("a", label, "onlineLink");
+    el.href = url;
+    el.target = "_blank";
+    el.rel = "noopener noreferrer";
+    return el;
+  }
+  function group(...children) {
+    const div = make("div", null, "online");
+    div.append(...children);
+    return div;
+  }
+  function publishing({ skin: skin2, current, restore }) {
+    const download = $("publish");
+    const allowed = location.href.split(/[?#]/)[0] === site + "writer.html" && window.top === window.self;
+    let client, busy = false;
+    let saved = false;
+    const ready = allowed ? recall().then((token) => {
+      if (token) {
+        client = github(token);
+        saved = true;
+      }
+    }).catch(() => {
+    }) : Promise.resolve();
+    function setup(item) {
+      const input = make("input", null, "token");
+      input.type = "password";
+      input.autocomplete = "off";
+      input.placeholder = "粘贴 GitHub 令牌";
+      input.setAttribute("aria-label", "GitHub 细粒度令牌");
+      const check = make("input");
+      check.type = "checkbox";
+      const label = make("label", null, "trust");
+      label.append(check, "在这台私人设备上记住授权");
+      const action = button(item ? "连接并公开这一篇" : "连接 GitHub", () => {
+        const token = input.value.trim();
+        if (!token) {
+          input.focus();
+          return;
+        }
+        input.value = "";
+        run(async () => {
+          const candidate = github(token);
+          const remote = await candidate.read();
+          if (check.checked) {
+            try {
+              await remember(token);
+              saved = true;
+            } catch {
+              throw Error("无法记住授权，请取消勾选后重新连接。");
+            }
+          } else if (saved) {
+            await remember("");
+            saved = false;
+          }
+          client = candidate;
+          if (item) await preview(remote, item);
+          else manage(remote);
+        }, item);
+      }, "primary");
+      show("连接 GitHub", group(
+        link("去 GitHub 创建令牌 ↗", tokenLink),
+        note("选择 Only select repositories，只勾选 clhlxl/daily-pages。确认 Contents 为 Read and write，点 Generate token，然后复制令牌。"),
+        input,
+        label,
+        note("勾选后，同一浏览器内的 clhlxl.github.io 页面可使用授权。未勾选仅当前页面有效。"),
+        ...item ? [describe(item), note("只公开这篇已保存的日记。任何人都能读到，撤回后 GitHub 历史仍可能保留原文。")] : [],
+        action
+      ));
+    }
+    async function run(task, item) {
+      if (busy) return;
+      busy = true;
+      const panel = $("panel");
+      $("dismiss").disabled = true;
+      const lock = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      };
+      panel.addEventListener("cancel", lock);
+      panel.addEventListener("click", lock, true);
+      show("正在连接", note("正在读取 GitHub 上的阅读版…"));
+      try {
+        await task();
+      } catch (error) {
+        if (error.status === 401) client = null;
+        const actions = group(note(error.message));
+        if (!client || [403, 404].includes(error.status)) {
+          actions.append(button("重新连接 GitHub", () => setup(item)));
+        } else {
+          actions.append(button("查看已发布的日记", () => start()));
+        }
+        if (client || saved) actions.append(button("断开 GitHub", disconnect));
+        actions.append(button("返回", close, "primary"));
+        show("操作未完成", actions);
+      } finally {
+        busy = false;
+        $("dismiss").disabled = false;
+        panel.removeEventListener("cancel", lock);
+        panel.removeEventListener("click", lock, true);
+      }
+    }
+    async function send(remote, item, remove = false) {
+      const list = merge(remote.pages, item, remove);
+      const html = renderVolume(readData("shell"), list);
+      show(remove ? "正在撤回" : "正在发布", note("正在提交阅读版，请稍候…"));
+      const commit = await client.write(remote.sha, html);
+      show(remove ? "已提交撤回" : "已提交发布", group(
+        note("阅读版共 " + list.length + " 篇。GitHub Pages 更新需要一点时间，稍后刷新即可查看。"),
+        link("打开阅读版 ↗", site + "?v=" + commit.slice(0, 10)),
+        button("完成", close, "primary")
+      ));
+    }
+    function preview(remote, source) {
+      const item = { ...source, theme: skin2.themes.resolve(source.theme).id };
+      const old = remote.pages.find((e) => e.id === item.id);
+      if (same(old, item)) {
+        manage(remote, "这篇已是最新版本。");
+        return;
+      }
+      if (!old) return send(remote, item);
+      show("更新已发布的日记", group(
+        note("线上版本与本机不同。以下是将被替换的线上内容。"),
+        describe(old),
+        make("p", old.body, "excerpt"),
+        note(old.sign),
+        button("用本机这篇更新阅读版", () => run(() => send(remote, item), item), "primary"),
+        button("取消", close)
+      ));
+    }
+    function manage(remote, message = "") {
+      const list = make("ul");
+      for (const item of remote.pages) {
+        const row = make("li");
+        const pick = button(null, () => {
+          show("已发布的日记", group(
+            describe(item),
+            make("p", item.body, "excerpt"),
+            note(item.sign),
+            button("存到本机编辑", () => restore(item), "primary"),
+            button("撤回这一篇", () => {
+              if (confirm("从阅读版撤回这一篇？本机日记会保留，GitHub 提交历史仍可能包含原文。")) {
+                run(() => send(remote, item, true));
+              }
+            }, "danger"),
+            button("返回列表", () => manage(remote))
+          ));
+        }, "pick");
+        pick.append(describe(item), make("span", "›"));
+        row.append(pick);
+        list.append(row);
+      }
+      show("已发布 · " + remote.pages.length + " 篇", group(
+        note(message || (remote.pages.length ? "点开日记可存到本机或从阅读版撤回。" : "还没有公开的日记。保存后点「公开发布」即可。")),
+        list,
+        link("打开阅读版 ↗", site),
+        button("断开 GitHub", disconnect)
+      ));
+    }
+    async function disconnect() {
+      if (!confirm("清除此浏览器中的发布授权？以前发布的日记会保留。")) return;
+      client = null;
+      try {
+        if (saved) await remember("");
+        saved = false;
+        close();
+        notify("已断开 GitHub");
+      } catch {
+        show("清除失败", note("请在 GitHub 设置中撤销该令牌。"));
+      }
+    }
+    async function start(item) {
+      if (!allowed) {
+        show("在正式写作页发布", note("本机页面仍可离线写作和导出。请在原站点连接 GitHub。"), link("打开正式写作页 ↗", site + "writer.html"));
+        return;
+      }
+      await ready;
+      if (!client) {
+        setup(item);
+        return;
+      }
+      run(async () => {
+        const remote = await client.read();
+        if (item) await preview(remote, item);
+        else manage(remote);
+      }, item);
+    }
+    function options() {
+      show("发布与备份", group(
+        button("已发布的日记", () => start()),
+        download,
+        link("查看阅读版 ↗", site),
+        button(client ? "断开 GitHub" : "连接 GitHub", () => client ? disconnect() : start())
+      ));
+    }
+    $("online").onclick = () => start(current());
+    $("options").onclick = options;
+    return { options };
   }
 
   // src/examples.json
@@ -838,6 +1184,7 @@ body.writing{overflow:hidden}
     book,
     skin,
     store,
+    options: () => online.options(),
     savePage(item) {
       const id = item.id || globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
       book.pages = put(book.pages, item, () => id);
@@ -863,6 +1210,26 @@ body.writing{overflow:hidden}
   $("modify").onclick = () => writer.open(journal.current());
   $("new").onclick = () => writer.open();
   $("publish").onclick = () => publish(pages(), journal.current(), skin);
+  var online = publishing({ skin, current: journal.current, restore(item) {
+    if (book.draft) {
+      alert("请先保存或处理当前草稿，再编辑线上日记。");
+      return;
+    }
+    const local = book.pages.find((e) => e.id === item.id);
+    if (local && !same(local, item)) {
+      if (!confirm("本机已有不同版本。打开本机版本进行编辑？不会覆盖本机内容。")) return;
+    }
+    if (!local) {
+      const list = put(book.pages, item);
+      if (!store.pages(list)) {
+        alert("本机无法保存，请检查存储后再试。");
+        return;
+      }
+      book.pages = list;
+    }
+    close();
+    writer.open(item);
+  } });
   writer.open(null, false);
 })();
 </script>

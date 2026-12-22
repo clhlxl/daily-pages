@@ -2,7 +2,7 @@ import { fields, errorFor, changed, validDay, today } from '../core/diary.js';
 import { $, show, close, make, button } from './shared.js';
 import { chooseTheme } from './chooser.js';
 
-export function editor({book,skin,store,savePage,removePage,browse,exit}) {
+export function editor({book,skin,store,savePage,removePage,browse,exit,options:openPublishing}) {
   const form=$('writer'), body=$('bodytext'), date=$('when');
   let base,theme,draftOK=true;
   function fit(){
@@ -101,6 +101,7 @@ export function editor({book,skin,store,savePage,removePage,browse,exit}) {
       // Reuse the same dialog so a previous close event cannot cancel a preview.
       chooseTheme({skin,current:value,store,update:id=>{theme=id;persist()}});
     }));
+    options.append(button('发布与备份',openPublishing));
     options.append(button('放弃本次编辑',()=>{
       if(book.draft&&!confirm('确定放弃这次修改？'))return;
       if(book.draft&&!clearDraft()){close();problem('旧草稿未能清除。');return}
@@ -108,7 +109,7 @@ export function editor({book,skin,store,savePage,removePage,browse,exit}) {
     }));
     if(base.id){
       const remove=button('删除这一页',()=>{
-        if(!confirm('确定从这台设备删除这篇日记？'))return;
+        if(!confirm('只删除本机日记？已公开的版本会保留，可在「发布与备份」中撤回。'))return;
         if(!removePage(base.id)){close();problem('删除失败，请刷新后重试。');return}
         clearDraft();leave();exit();
       },'danger');
@@ -138,7 +139,7 @@ export function editor({book,skin,store,savePage,removePage,browse,exit}) {
     const cleared=result.ok?clearDraft():false;
     if (!result.ok)book.draft=null;
     leave();exit(result.index,result.ok?
-      (cleared?'已保存到日记簿':'日记已保存，旧草稿未清除'):
+      (cleared?'已保存到本机，未自动发布':'日记已保存，旧草稿未清除'):
       '仅保存在当前窗口，请立即导出');
   };
   window.visualViewport?.addEventListener('resize',fit);

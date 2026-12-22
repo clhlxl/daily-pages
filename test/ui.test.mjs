@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 const {JSDOM,VirtualConsole}=createRequire(import.meta.url)('jsdom');
-const writer=readFileSync('writer.html','utf8'),reader=readFileSync('index.html','utf8');
+const writer=readFileSync('writer.html','utf8');
+const reader=readFileSync('index.html','utf8').replace(/(<script type="application\/json" id="volume">)[^<]*/,(_,tag)=>tag+readFileSync('src/examples.json','utf8'));
 function fixture(page,choose) {
   return page.replace(/(<script type="application\/json" id="themes">)(.*?)(<\/script>)/,(_,start,json,end)=>{
     const grid=JSON.parse(json).find(t=>t.id==='grid');

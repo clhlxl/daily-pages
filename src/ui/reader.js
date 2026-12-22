@@ -15,6 +15,8 @@ export function reader({pages,storage,skin,edit}) {
     if (!list.length) return;
     pos=(index+list.length)%list.length;
     const item=current();
+    if(edit)$('online').hidden=!!item.sample;
+    if(edit)$('new').classList.toggle('primary',!!item.sample);
     skin.apply(item.theme);
     skin.date($('entryDate'),item.date);
     for (const [name,value] of [['entryTitle',item.title],['entryBody',item.body],['entrySign',item.sign]]){

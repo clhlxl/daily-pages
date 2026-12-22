@@ -4,7 +4,7 @@ import { make, show, button, describe, readData } from './shared.js';
 export function publish(pages,current,skin) {
   const list=make('ul'), bar=make('div',null,'actions');
   const note=make('p',(current.sample?'当前是示例日记。':'')+
-    '勾选要公开的日记，下载后将 index.html 放进 GitHub Pages 发布目录。更新时请一并选上要保留的旧日记。','note');
+    '勾选要保存的日记，下载独立阅读文件。导出不会更新网站。','note');
   const ids=new Set([current.id]);
   const all=button('全选',()=>{
     const select=ids.size!==pages.length;

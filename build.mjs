@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { unpack, renderVolume } from './src/core/github.js';
 import { jsonForPage, SLOT } from './src/core/publish.js';
 import { registry } from './src/core/themes.js';
 const { buildSync }=createRequire(import.meta.url)('esbuild');
@@ -48,6 +49,10 @@ ${extra}
 }
 const shell=page(false);
 if(shell.split(SLOT).length!==2)throw Error('阅读模板的数据位置不唯一');
-writeFileSync(root+'index.html',shell.replace(SLOT,()=>jsonForPage(JSON.parse(read('examples.json')).map(e=>({...e,sample:true})))));
+const old=existsSync(root+'index.html')?readFileSync(root+'index.html','utf8'):null;
+const existing=old===null?null:unpack(old);
+const firstRun=old===null||(!existing.length&&old.includes('"sample":true'));
+const initial=shell.replace(SLOT,()=>jsonForPage(JSON.parse(read('examples.json')).map(e=>({...e,sample:true}))));
+writeFileSync(root+'index.html',firstRun?initial:renderVolume(shell,existing));
 writeFileSync(root+'writer.html',page(true,shell));
 console.log('已构建 writer.html、index.html。已安装主题',themes.map(t=>t.name));

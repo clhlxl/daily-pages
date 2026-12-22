@@ -42,3 +42,18 @@ body.writing{overflow:hidden}
 #writer.tiny:has(#bodytext:focus) :is(#heading,#signature),#writer.tiny:has(#heading:focus) #signature,#writer.tiny:has(#signature:focus) #heading{display:none}
 @media(max-width:360px){#shelf{font-size:.875rem}#save{padding-inline:14px}.tools{gap:10px;padding-inline:15px}#bodytext{font-size:1.0625rem}#actions .primary{padding-inline:12px}}
 @media(forced-colors:active){#bodytext{outline:1px solid CanvasText}}
+
+#actions{gap:3px;padding-inline:14px}
+#actions .primary{padding-inline:14px}
+@media(max-width:355px){
+  #actions button:not(#options) svg{display:none}
+  #actions .primary{padding-inline:12px;font-size:.94rem}
+}
+.online{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.online .note{margin:3px 0}
+.online .summary{border-left:2px solid var(--accent);padding-left:12px;margin:4px 0}
+.online .pick .summary{border:0;padding:0}
+.online .token{width:100%;border:1px solid var(--hair);border-radius:10px;background:var(--paper);padding:13px;font-size:16px}
+.onlineLink,.trust{display:flex;align-items:center;min-height:44px;gap:8px;color:var(--accent);font-size:.94rem;text-underline-offset:4px}
+.trust input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.excerpt{font:1.05rem/1.85 var(--serif);max-height:32dvh;overflow:auto;white-space:pre-wrap}
